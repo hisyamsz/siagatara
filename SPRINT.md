@@ -11,8 +11,8 @@ Authoritative sprint roadmap for building **Siagatara** within a **3–5 day** d
 | Phase | Target Day | Status | Commit |
 | :--- | :--- | :--- | :--- |
 | Project Initialization | Day 0 | Done | `3a3a3ea` |
-| **Sprint 1 — Data Foundation, Sync Engine & Public Read APIs** | Day 1 | **Next** | — |
-| Sprint 2 — Design System Shell & Public Monitoring Portal | Day 2 | Pending | — |
+| Sprint 1 — Data Foundation, Sync Engine & Public Read APIs | Day 1 | Done | `ff0561f` |
+| **Sprint 2 — Design System Shell & Public Monitoring Portal** | Day 2 | **Next** | — |
 | Sprint 3 — Multi-Role Non-CRUD Workflows | Day 3 | Pending | — |
 | Sprint 4 — Complete REST API v1, Admin Analytics & Management | Day 4 | Pending | — |
 | Sprint 5 — Docker Packaging, Production Deploy & Verification | Day 5 | Pending | — |
@@ -70,55 +70,55 @@ Keep these decisions consistent across every sprint:
 
 ### Tasks
 
-- [ ] **Migrations (TiDB & MySQL compatible):**
-  - [ ] Add `role` enum (`admin`, `user`, default `user`) to `users`.
-  - [ ] Create `earthquakes` (`event_hash` unique, `occurred_at`, `magnitude`, `depth_km`, `latitude`, `longitude`, `region`, `potential`, `felt_mmi`, `source_type`, `synced_at`).
-  - [ ] Create `weather_alerts` (`alert_hash` unique, `title`, `province`, `description`, `source_url`, `published_at`, `is_active`, `synced_at`).
-  - [ ] Create `watched_locations` (`user_id` FK, `label`, `adm4_code`, `province`, `regency`, `district`, `village`, nullable `latitude`, nullable `longitude`, nullable `weather_cache_json`, nullable `weather_synced_at`).
-  - [ ] Create `citizen_reports` (`user_id` FK, nullable `earthquake_id` FK, nullable `weather_alert_id` FK, `category` enum, `severity` enum, `location_name`, `latitude`, `longitude`, `description`, `status` enum default `pending`, nullable `verified_by` FK, nullable `admin_note`, nullable `verified_at`).
-  - [ ] Create `sync_logs` (`source` enum, `triggered_by` enum, `status` enum, `records_synced`, nullable `http_status`, `duration_ms`, nullable `error_message`, `created_at`).
-  - [ ] Create `popular_locations` (`label`, `adm4_code` unique, `province`, `regency`, `district`, `village`, `latitude`, `longitude`, `sort_order`).
-- [ ] **Models & Helpers:**
-  - [ ] Update `User` (`role` fillable, `isAdmin()`, `watchedLocations()`, `citizenReports()`, `verifiedReports()`).
-  - [ ] Create `Earthquake`, `WeatherAlert`, `WatchedLocation`, `CitizenReport`, `SyncLog`, `PopularLocation` with casts, scopes, and relationships.
-  - [ ] Add Haversine distance utility service/helper (reused by Sprint 3 `/pantauan` & API).
-- [ ] **Middleware & Auth Redirects:**
-  - [ ] Create `EnsureUserIsAdmin` middleware (registered as `admin` alias in `bootstrap/app.php`, returning HTTP 403 for non-admins).
-  - [ ] Update Breeze login/register redirects and `/dashboard` route (`admin` → `/admin/dashboard`, `user` → `/pantauan`).
-- [ ] **Seeders:**
-  - [ ] `UserSeeder` (`admin@siagatara.id`, `warga@siagatara.id`).
-  - [ ] `PopularLocationSeeder` (12–15 verified Indonesian `adm4` codes + coordinates).
-  - [ ] `DemoContentSeeder` (2–3 `watched_locations` + 6 realistic `citizen_reports` across all 4 statuses).
-  - [ ] Wire into `DatabaseSeeder`.
-- [ ] **Sync Engine & Region Proxy:**
-  - [ ] Build `BmkgSyncService`:
+- [x] **Migrations (TiDB & MySQL compatible):**
+  - [x] Add `role` enum (`admin`, `user`, default `user`) to `users`.
+  - [x] Create `earthquakes` (`event_hash` unique, `occurred_at`, `magnitude`, `depth_km`, `latitude`, `longitude`, `region`, `potential`, `felt_mmi`, `source_type`, `synced_at`).
+  - [x] Create `weather_alerts` (`alert_hash` unique, `title`, `province`, `description`, `source_url`, `published_at`, `is_active`, `synced_at`).
+  - [x] Create `watched_locations` (`user_id` FK, `label`, `adm4_code`, `province`, `regency`, `district`, `village`, nullable `latitude`, nullable `longitude`, nullable `weather_cache_json`, nullable `weather_synced_at`).
+  - [x] Create `citizen_reports` (`user_id` FK, nullable `earthquake_id` FK, nullable `weather_alert_id` FK, `category` enum, `severity` enum, `location_name`, `latitude`, `longitude`, `description`, `status` enum default `pending`, nullable `verified_by` FK, nullable `admin_note`, nullable `verified_at`).
+  - [x] Create `sync_logs` (`source` enum, `triggered_by` enum, `status` enum, `records_synced`, nullable `http_status`, `duration_ms`, nullable `error_message`, `created_at`).
+  - [x] Create `popular_locations` (`label`, `adm4_code` unique, `province`, `regency`, `district`, `village`, `latitude`, `longitude`, `sort_order`).
+- [x] **Models & Helpers:**
+  - [x] Update `User` (`role` fillable, `isAdmin()`, `watchedLocations()`, `citizenReports()`, `verifiedReports()`).
+  - [x] Create `Earthquake`, `WeatherAlert`, `WatchedLocation`, `CitizenReport`, `SyncLog`, `PopularLocation` with casts, scopes, and relationships.
+  - [x] Add Haversine distance utility service/helper (reused by Sprint 3 `/pantauan` & API).
+- [x] **Middleware & Auth Redirects:**
+  - [x] Create `EnsureUserIsAdmin` middleware (registered as `admin` alias in `bootstrap/app.php`, returning HTTP 403 for non-admins).
+  - [x] Update Breeze login/register redirects and `/dashboard` route (`admin` → `/admin/dashboard`, `user` → `/pantauan`).
+- [x] **Seeders:**
+  - [x] `UserSeeder` (`admin@siagatara.id`, `warga@siagatara.id`).
+  - [x] `PopularLocationSeeder` (12–15 verified Indonesian `adm4` codes + coordinates).
+  - [x] `DemoContentSeeder` (2–3 `watched_locations` + 6 realistic `citizen_reports` across all 4 statuses).
+  - [x] Wire into `DatabaseSeeder`.
+- [x] **Sync Engine & Region Proxy:**
+  - [x] Build `BmkgSyncService`:
     - `syncEarthquakes(string $triggeredBy = 'system')` (`terkini` → `dirasakan` → `auto`, dedup on `event_hash`, `Http::timeout(8)->retry(2, 300)`, `sync_logs` audit).
     - `syncWeatherAlerts(string $triggeredBy = 'system')` (RSS XML parse, active/inactive lifecycle, `sync_logs` audit).
     - `syncWeatherForecast(string $adm4, string $triggeredBy = 'system', bool $force = false)` (2-hr DB cache TTL + stale fallback copy + `sync_logs` audit).
     - `syncAll(string $triggeredBy = 'admin')`.
     - Guarded lazy auto-sync helpers (`ensureFreshEarthquakes()`, `ensureFreshWeatherAlerts()`) with cache lock and silent MySQL fallback.
-  - [ ] Build `php artisan siagatara:sync-bmkg` command (`--source=all|gempa|nowcast`).
-  - [ ] Build `RegionProxyController` proxying `wilayah.id` (`provinces`, `regencies`, `districts`, `villages`) with 24-hour cache.
-- [ ] **6 Public Read `/api/v1` Endpoints:**
-  - [ ] `GET /api/v1/regions/{level}` (`provinces`, `regencies`, `districts`, `villages` + `?parent=`).
-  - [ ] `GET /api/v1/weather/{adm4}` (3-day forecast + smart cache + stale fallback).
-  - [ ] `GET /api/v1/earthquakes` (paginated, filters: `min_magnitude`, `source_type`, `search`).
-  - [ ] `GET /api/v1/earthquakes/{id}` (single earthquake + linked `verified` citizen reports).
-  - [ ] `GET /api/v1/weather-alerts` (filters: `active_only`, `province`).
-  - [ ] `GET /api/v1/reports` (only `status = verified`, filters: `category`, `severity`).
-- [ ] **Targeted Pest Tests (Sprint 1):**
-  - [ ] `BmkgSyncService` earthquake & nowcast parsing, dedup, and `is_active` deactivation (using `Http::fake()`).
-  - [ ] Upstream BMKG HTTP 500/timeout fallback preserves cached MySQL rows & records `failed` row in `sync_logs`.
-  - [ ] `RegionProxyController` 24-hour caching & invalid level validation.
-  - [ ] All 6 public read `/api/v1` endpoints return expected payloads/filters (including `reports` hiding non-verified rows).
+  - [x] Build `php artisan siagatara:sync-bmkg` command (`--source=all|gempa|nowcast`).
+  - [x] Build `RegionProxyController` proxying `wilayah.id` (`provinces`, `regencies`, `districts`, `villages`) with 24-hour cache.
+- [x] **6 Public Read `/api/v1` Endpoints:**
+  - [x] `GET /api/v1/regions/{level}` (`provinces`, `regencies`, `districts`, `villages` + `?parent=`).
+  - [x] `GET /api/v1/weather/{adm4}` (3-day forecast + smart cache + stale fallback).
+  - [x] `GET /api/v1/earthquakes` (paginated, filters: `min_magnitude`, `source_type`, `search`).
+  - [x] `GET /api/v1/earthquakes/{id}` (single earthquake + linked `verified` citizen reports).
+  - [x] `GET /api/v1/weather-alerts` (filters: `active_only`, `province`).
+  - [x] `GET /api/v1/reports` (only `status = verified`, filters: `category`, `severity`).
+- [x] **Targeted Pest Tests (Sprint 1):**
+  - [x] `BmkgSyncService` earthquake & nowcast parsing, dedup, and `is_active` deactivation (using `Http::fake()`).
+  - [x] Upstream BMKG HTTP 500/timeout fallback preserves cached MySQL rows & records `failed` row in `sync_logs`.
+  - [x] `RegionProxyController` 24-hour caching & invalid level validation.
+  - [x] All 6 public read `/api/v1` endpoints return expected payloads/filters (including `reports` hiding non-verified rows).
 
 ### Verification Gate
 
-1. `php artisan migrate:fresh --seed` succeeds cleanly on local MySQL.
-2. `php artisan siagatara:sync-bmkg` populates live `earthquakes`, `weather_alerts`, and `sync_logs` rows.
-3. All 6 public read `/api/v1` endpoints verified returning live JSON.
-4. `php artisan test` passes all Pest tests.
-5. Git commit Sprint 1 → request user confirmation before Sprint 2.
+1. [x] `php artisan migrate:fresh --seed` succeeds cleanly on local MySQL.
+2. [x] `php artisan siagatara:sync-bmkg` populates live `earthquakes`, `weather_alerts`, and `sync_logs` rows.
+3. [x] All 6 public read `/api/v1` endpoints verified returning live JSON.
+4. [x] `php artisan test` passes all Pest tests (42 passed, 176 assertions) and `./vendor/bin/pint --test` passes.
+5. [x] Git commit Sprint 1 (`ff0561f`) → request user confirmation before Sprint 2.
 
 ---
 
@@ -255,4 +255,4 @@ Keep these decisions consistent across every sprint:
 
 To resume in the next session, start directly with:
 
-> Read `SPRINT.md`, `PRD.md`, and `DESIGN.md`, then execute **Sprint 1 — Data Foundation, Sync Engine & Public Read APIs** following the Sprint 1 checklist and verification gate.
+> Read `SPRINT.md`, `PRD.md`, `DESIGN.md`, and `siagatara-ui.figcraft`, then execute **Sprint 2 — Design System Shell & Public Monitoring Portal** following the Sprint 2 checklist and verification gate.
