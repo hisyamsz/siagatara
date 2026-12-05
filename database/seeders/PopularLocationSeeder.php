@@ -1,0 +1,187 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PopularLocation;
+use Illuminate\Database\Seeder;
+
+class PopularLocationSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $locations = [
+            [
+                'label' => 'Jakarta Pusat',
+                'adm4_code' => '31.71.03.1001',
+                'province' => 'DKI Jakarta',
+                'regency' => 'Kota Adm. Jakarta Pusat',
+                'district' => 'Kemayoran',
+                'village' => 'Kemayoran',
+                'latitude' => -6.1647215,
+                'longitude' => 106.8453838,
+                'sort_order' => 1,
+            ],
+            [
+                'label' => 'Bandung',
+                'adm4_code' => '32.73.09.1001',
+                'province' => 'Jawa Barat',
+                'regency' => 'Kota Bandung',
+                'district' => 'Bandung Wetan',
+                'village' => 'Cihapit',
+                'latitude' => -6.9082700,
+                'longitude' => 107.6269708,
+                'sort_order' => 2,
+            ],
+            [
+                'label' => 'Semarang',
+                'adm4_code' => '33.74.01.1001',
+                'province' => 'Jawa Tengah',
+                'regency' => 'Kota Semarang',
+                'district' => 'Semarang Tengah',
+                'village' => 'Miroto',
+                'latitude' => -6.9837102,
+                'longitude' => 110.4186877,
+                'sort_order' => 3,
+            ],
+            [
+                'label' => 'Yogyakarta',
+                'adm4_code' => '34.71.01.1001',
+                'province' => 'Daerah Istimewa Yogyakarta',
+                'regency' => 'Kota Yogyakarta',
+                'district' => 'Tegalrejo',
+                'village' => 'Kricak',
+                'latitude' => -7.7735988,
+                'longitude' => 110.3571890,
+                'sort_order' => 4,
+            ],
+            [
+                'label' => 'Surabaya',
+                'adm4_code' => '35.78.07.1001',
+                'province' => 'Jawa Timur',
+                'regency' => 'Kota Surabaya',
+                'district' => 'Genteng',
+                'village' => 'Embong Kaliasin',
+                'latitude' => -7.2680696,
+                'longitude' => 112.7441084,
+                'sort_order' => 5,
+            ],
+            [
+                'label' => 'Denpasar',
+                'adm4_code' => '51.71.01.1001',
+                'province' => 'Bali',
+                'regency' => 'Kota Denpasar',
+                'district' => 'Denpasar Selatan',
+                'village' => 'Serangan',
+                'latitude' => -8.7362587,
+                'longitude' => 115.2321099,
+                'sort_order' => 6,
+            ],
+            [
+                'label' => 'Medan',
+                'adm4_code' => '12.71.01.1001',
+                'province' => 'Sumatera Utara',
+                'regency' => 'Kota Medan',
+                'district' => 'Medan Kota',
+                'village' => 'Pasar Baru',
+                'latitude' => 3.5839855,
+                'longitude' => 98.6847407,
+                'sort_order' => 7,
+            ],
+            [
+                'label' => 'Padang',
+                'adm4_code' => '13.71.01.1001',
+                'province' => 'Sumatera Barat',
+                'regency' => 'Kota Padang',
+                'district' => 'Padang Selatan',
+                'village' => 'Belakang Pondok',
+                'latitude' => -0.9556524,
+                'longitude' => 100.3624567,
+                'sort_order' => 8,
+            ],
+            [
+                'label' => 'Palembang',
+                'adm4_code' => '16.71.01.1001',
+                'province' => 'Sumatera Selatan',
+                'regency' => 'Kota Palembang',
+                'district' => 'Ilir Barat Dua',
+                'village' => 'Tiga-puluh-lima Ilir',
+                'latitude' => -3.0080242,
+                'longitude' => 104.7436046,
+                'sort_order' => 9,
+            ],
+            [
+                'label' => 'Mataram',
+                'adm4_code' => '52.71.01.1004',
+                'province' => 'Nusa Tenggara Barat',
+                'regency' => 'Kota Mataram',
+                'district' => 'Ampenan',
+                'village' => 'Ampenan Selatan',
+                'latitude' => -8.5808540,
+                'longitude' => 116.0755102,
+                'sort_order' => 10,
+            ],
+            [
+                'label' => 'Balikpapan',
+                'adm4_code' => '64.71.01.1001',
+                'province' => 'Kalimantan Timur',
+                'regency' => 'Kota Balikpapan',
+                'district' => 'Balikpapan Timur',
+                'village' => 'Manggar',
+                'latitude' => -1.2144233,
+                'longitude' => 116.9377422,
+                'sort_order' => 11,
+            ],
+            [
+                'label' => 'Makassar',
+                'adm4_code' => '73.71.01.1001',
+                'province' => 'Sulawesi Selatan',
+                'regency' => 'Kota Makassar',
+                'district' => 'Mariso',
+                'village' => 'Bontorannu',
+                'latitude' => -5.1621812,
+                'longitude' => 119.4042520,
+                'sort_order' => 12,
+            ],
+            [
+                'label' => 'Manado',
+                'adm4_code' => '71.71.01.1001',
+                'province' => 'Sulawesi Utara',
+                'regency' => 'Kota Manado',
+                'district' => 'Bunaken',
+                'village' => 'Molas',
+                'latitude' => 1.5443779,
+                'longitude' => 124.8417447,
+                'sort_order' => 13,
+            ],
+            [
+                'label' => 'Ambon',
+                'adm4_code' => '81.71.01.1006',
+                'province' => 'Maluku',
+                'regency' => 'Kota Ambon',
+                'district' => 'Nusaniwe',
+                'village' => 'Nusaniwe',
+                'latitude' => -3.7113165,
+                'longitude' => 128.1564471,
+                'sort_order' => 14,
+            ],
+            [
+                'label' => 'Jayapura',
+                'adm4_code' => '91.71.01.1001',
+                'province' => 'Papua',
+                'regency' => 'Kota Jayapura',
+                'district' => 'Jayapura Utara',
+                'village' => 'Gurabesi',
+                'latitude' => -2.5264450,
+                'longitude' => 140.6568890,
+                'sort_order' => 15,
+            ],
+        ];
+
+        foreach ($locations as $location) {
+            PopularLocation::updateOrCreate(
+                ['adm4_code' => $location['adm4_code']],
+                $location
+            );
+        }
+    }
+}
