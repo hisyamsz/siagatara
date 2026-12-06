@@ -1,39 +1,58 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+    <div class="mb-4 border-b border-border-hairline pb-4">
+        <h1 class="text-headline font-semibold text-text-primary">Atur Ulang Kata Sandi</h1>
+        <p class="mt-1 text-label font-normal text-text-secondary">
+            Masukkan kata sandi baru untuk akun Siagatara Anda.
+        </p>
+    </div>
 
-        <!-- Password Reset Token -->
+    <form method="POST" action="{{ route('password.store') }}" class="space-y-4">
+        @csrf
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="mb-1 block text-label font-semibold text-text-primary">Alamat Email</label>
+            <x-ui.input
+                id="email"
+                type="email"
+                name="email"
+                :value="old('email', $request->email)"
+                :invalid="$errors->has('email')"
+                required
+                autofocus
+                autocomplete="username"
+            />
+            <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-label text-semantic-seismic-ink" />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <label for="password" class="mb-1 block text-label font-semibold text-text-primary">Kata Sandi Baru</label>
+            <x-ui.input
+                id="password"
+                type="password"
+                name="password"
+                :invalid="$errors->has('password')"
+                required
+                autocomplete="new-password"
+            />
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5 text-label text-semantic-seismic-ink" />
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <label for="password_confirmation" class="mb-1 block text-label font-semibold text-text-primary">Konfirmasi Kata Sandi Baru</label>
+            <x-ui.input
+                id="password_confirmation"
+                type="password"
+                name="password_confirmation"
+                :invalid="$errors->has('password_confirmation')"
+                required
+                autocomplete="new-password"
+            />
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5 text-label text-semantic-seismic-ink" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
+        <x-ui.button type="submit" variant="primary" class="w-full">
+            Simpan Kata Sandi Baru
+        </x-ui.button>
     </form>
 </x-guest-layout>

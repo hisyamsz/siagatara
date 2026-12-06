@@ -10,12 +10,10 @@ use App\Enums\SyncTrigger;
 use App\Models\Earthquake;
 use App\Models\SyncLog;
 use App\Models\WeatherAlert;
+use App\Support\ExternalHttpClient;
 use Carbon\Carbon;
-use GuzzleHttp\Handler\StreamHandler;
-use GuzzleHttp\HandlerStack;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class BmkgSyncService
@@ -233,6 +231,28 @@ class BmkgSyncService
             ->first();
 
         return $log?->created_at?->setTimezone(config('app.timezone'));
+    }
+
+    /**
+     * Read cached weather payload without issuing any upstream BMKG HTTP request.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getWarmWeatherForecast(string $adm4): ?array
+    {
+        $fresh = $this->getCachedForecast("weather:fresh:{$adm4}");
+
+        if ($fresh !== null) {
+            return $this->weatherForecastService->withDynamicCurrentSlot($fresh, false);
+        }
+
+        $stale = $this->getCachedForecast("weather:stale:{$adm4}");
+
+        if ($stale !== null) {
+            return $this->weatherForecastService->withDynamicCurrentSlot($stale, true);
+        }
+
+        return null;
     }
 
     private function ensureFresh(SyncSource $source, callable $syncCallback): void
@@ -550,17 +570,7 @@ class BmkgSyncService
      */
     private function bmkgRequest(string $url, array $query = []): Response
     {
-        $client = Http::timeout(8)
-            ->retry(2, 300, throw: false)
-            ->accept('*/*');
-
-        // XAMPP bundles libcurl 7.53.1 which fails TLS handshake with BMKG Cloudflare edges;
-        // fall back to PHP's OpenSSL stream handler when libcurl is older than 7.61.0.
-        if (! app()->runningUnitTests() && version_compare((string) (curl_version()['version'] ?? '0'), '7.61.0', '<')) {
-            $client = $client->withOptions([
-                'handler' => HandlerStack::create(new StreamHandler),
-            ]);
-        }
+        $client = ExternalHttpClient::make()->accept('*/*');
 
         return $query === [] ? $client->get($url) : $client->get($url, $query);
     }

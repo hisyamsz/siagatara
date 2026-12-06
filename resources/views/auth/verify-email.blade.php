@@ -1,31 +1,30 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+    <div class="mb-4 border-b border-border-hairline pb-4">
+        <h1 class="text-headline font-semibold text-text-primary">Verifikasi Alamat Email</h1>
+        <p class="mt-1 text-label font-normal text-text-secondary">
+            Terima kasih telah mendaftar. Silakan klik tautan verifikasi yang telah kami kirim ke email Anda sebelum melanjutkan.
+        </p>
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+        <div class="mb-4 rounded-sm border border-semantic-verified/30 bg-semantic-verified-tint px-3 py-2 text-label text-semantic-verified-ink">
+            Tautan verifikasi baru telah dikirim ke alamat email Anda.
         </div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
+            <x-ui.button type="submit" variant="primary">
+                Kirim Ulang Email Verifikasi
+            </x-ui.button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
-            </button>
+            <x-ui.button type="submit" variant="secondary">
+                Keluar
+            </x-ui.button>
         </form>
     </div>
 </x-guest-layout>

@@ -2,9 +2,16 @@
 
 namespace App\Providers;
 
+use App\Enums\SyncSource;
 use App\Models\User;
+use App\Services\BmkgSyncService;
+use App\Support\TelemetryFormatter;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +28,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('viewApiDocs', fn (?User $user) => true);
+        Gate::define('viewApiDocs', fn (?User $user): bool => true);
+
+        ViewFacade::composer('components.layout.navbar', function (View $view): void {
+            /** @var BmkgSyncService $syncService */
+            $syncService = app(BmkgSyncService::class);
+            $gempaSync = $syncService->latestSuccessfulSyncAt(SyncSource::BmkgGempa);
+            $nowcastSync = $syncService->latestSuccessfulSyncAt(SyncSource::BmkgNowcast);
+
+            $latestSync = collect([$gempaSync, $nowcastSync])
+                ->filter()
+                ->sortByDesc(fn (Carbon $dt): int => $dt->timestamp)
+                ->first();
+
+            $user = Auth::user();
+            $watchedCount = $user instanceof User ? $user->watchedLocations()->count() : 0;
+
+            $view->with([
+                'shellLatestSyncAt' => $latestSync,
+                'shellFreshnessLabel' => TelemetryFormatter::formatRelativeSync($latestSync),
+                'shellCompactFreshnessLabel' => TelemetryFormatter::formatCompactSync($latestSync),
+                'shellWatchedCount' => $watchedCount,
+            ]);
+        });
     }
 }

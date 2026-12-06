@@ -1,52 +1,84 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+    <div class="mb-5 border-b border-border-hairline pb-4">
+        <h1 class="text-headline font-semibold text-text-primary">Daftar Akun Siagatara</h1>
+        <p class="mt-1 text-label font-normal text-text-secondary">
+            Buat akun warga untuk memantau wilayah dan mengirim laporan kondisi.
+        </p>
+    </div>
+
+    <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
 
-        <!-- Name -->
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            <label for="name" class="mb-1 block text-label font-semibold text-text-primary">Nama Lengkap</label>
+            <x-ui.input
+                id="name"
+                type="text"
+                name="name"
+                :value="old('name')"
+                :invalid="$errors->has('name')"
+                placeholder="Nama lengkap Anda"
+                required
+                autofocus
+                autocomplete="name"
+            />
+            <x-input-error :messages="$errors->get('name')" class="mt-1.5 text-label text-semantic-seismic-ink" />
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div>
+            <label for="email" class="mb-1 block text-label font-semibold text-text-primary">Alamat Email</label>
+            <x-ui.input
+                id="email"
+                type="email"
+                name="email"
+                :value="old('email')"
+                :invalid="$errors->has('email')"
+                placeholder="nama@contoh.id"
+                required
+                autocomplete="username"
+            />
+            <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-label text-semantic-seismic-ink" />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <label for="password" class="mb-1 block text-label font-semibold text-text-primary">Kata Sandi</label>
+            <x-ui.input
+                id="password"
+                type="password"
+                name="password"
+                :invalid="$errors->has('password')"
+                placeholder="Minimal 8 karakter"
+                required
+                autocomplete="new-password"
+            />
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5 text-label text-semantic-seismic-ink" />
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <label for="password_confirmation" class="mb-1 block text-label font-semibold text-text-primary">Konfirmasi Kata Sandi</label>
+            <x-ui.input
+                id="password_confirmation"
+                type="password"
+                name="password_confirmation"
+                :invalid="$errors->has('password_confirmation')"
+                placeholder="Ulangi kata sandi"
+                required
+                autocomplete="new-password"
+            />
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5 text-label text-semantic-seismic-ink" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
+        <div class="pt-1">
+            <x-ui.button type="submit" variant="primary" class="w-full">
+                Daftar Sekarang
+            </x-ui.button>
+        </div>
+
+        <p class="border-t border-border-hairline pt-4 text-center text-label font-normal text-text-secondary">
+            Sudah memiliki akun?
+            <a href="{{ route('login') }}" class="font-semibold text-brand-primary hover:underline">
+                Masuk di sini
             </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        </p>
     </form>
 </x-guest-layout>

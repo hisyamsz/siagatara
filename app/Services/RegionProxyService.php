@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Enums\ExternalFetchStatus;
+use App\Support\ExternalHttpClient;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class RegionProxyService
@@ -34,8 +34,7 @@ class RegionProxyService
             : self::BASE_URL."/{$level}/{$parent}.json";
 
         try {
-            $response = Http::timeout(8)
-                ->retry(2, 300, throw: false)
+            $response = ExternalHttpClient::make()
                 ->acceptJson()
                 ->get($url);
 
