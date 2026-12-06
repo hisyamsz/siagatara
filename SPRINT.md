@@ -12,8 +12,8 @@ Authoritative sprint roadmap for building **Siagatara** within a **3–5 day** d
 | :--- | :--- | :--- | :--- |
 | Project Initialization | Day 0 | Done | `3a3a3ea` |
 | Sprint 1 — Data Foundation, Sync Engine & Public Read APIs | Day 1 | Done | `ff0561f` |
-| **Sprint 2 — Design System Shell & Public Monitoring Portal** | Day 2 | **Next** | — |
-| Sprint 3 — Multi-Role Non-CRUD Workflows | Day 3 | Pending | — |
+| Sprint 2 — Design System Shell & Public Monitoring Portal | Day 2 | Done | `66b8a1a` |
+| **Sprint 3 — Multi-Role Non-CRUD Workflows** | Day 3 | **Next** | — |
 | Sprint 4 — Complete REST API v1, Admin Analytics & Management | Day 4 | Pending | — |
 | Sprint 5 — Docker Packaging, Production Deploy & Verification | Day 5 | Pending | — |
 
@@ -128,28 +128,28 @@ Keep these decisions consistent across every sprint:
 
 ### Tasks
 
-- [ ] **Design System & Shared Layouts (`DESIGN.md` + `siagatara-ui.figcraft` cross-check):**
-  - [ ] Define `DESIGN.md` color tokens & utility styles in `resources/css/app.css` (Inter + JetBrains Mono Google Fonts/fallback, archival paper `#F4F5F2`, graphite shell `#16212A`, 4 non-overlapping domain inks, flat-by-default borders, 600 weight ceiling).
-  - [ ] Public/User layout: `56px` desktop top bar with sync freshness pill (`Terakhir disinkronkan: X menit lalu`), `60px` mobile 4-tab bottom bar (`Beranda`, `Cuaca`, `Pantauan`, `Laporan`), full-width `Alert/NowcastTicker`, mandatory `Shell/FooterBMKG` attributing BMKG + `wilayah.id` + `/docs/api`.
-  - [ ] Reusable Blade components for dual-encoded badges (`Dekat Episenter`, `Waspada Cuaca`, `Terverifikasi`, severity pills), buttons, and `Card/Autogempa`.
-  - [ ] Style Breeze `/login` and `/register` pages in Bahasa Indonesia matching Siagatara theme.
-- [ ] **Public Portal Pages:**
-  - [ ] `/` (**Beranda Monitoring**): Active nowcast ticker, `Card/Autogempa` (WIB time, magnitude badge, depth, potential/MMI, freshness stamp), dominant 2-layer Leaflet map (Layer 1 circular seismic dots green `< 4.5` / yellow `4.5–5.4` / red `≥ 5.5`; Layer 2 rounded-square Citizen Indigo pins), quick weather widget linking to `/cuaca`, 5 latest `verified` citizen reports.
-  - [ ] `/gempa` & `/gempa/{earthquake}` (**Arsip & Detail Gempa**): Filter bar (`min_magnitude`, `source_type`, region search), paginated list, detail view with mini Leaflet epicenter map & linked `verified` citizen reports (zero `.mmi.jpg` hotlinks).
-  - [ ] `/cuaca` (**Prakiraan Cuaca 3 Harian**): 12–15 `popular_locations` 1-click shortcut chips, 4-level cascading dropdown via Alpine.js + Fetch calling `/api/v1/regions/{level}`, current + 3-day cards with official BMKG SVG icons, Chart.js 3-day temperature line chart, `"Simpan ke Wilayah Pantauan"` action for authenticated users.
-  - [ ] `/peringatan-dini` (**Peringatan Dini Cuaca / Nowcast**): Province + active status filters, alert cards with title, published time, affected districts, and BMKG source link.
-  - [ ] `/laporan` (**Feed Laporan Warga Terverifikasi**): `category` & `severity` filters, `verified`-only list, `"Kirim Laporan Kondisi"` CTA (`/laporan/buat` for auth, `/login` for guest).
-- [ ] **Targeted Pest Tests (Sprint 2):**
-  - [ ] All public routes (`/`, `/gempa`, `/cuaca`, `/peringatan-dini`, `/laporan`, `/login`, `/register`) return HTTP 200 with BMKG footer attribution and zero `.mmi.jpg` references.
-  - [ ] `/laporan` displays only `verified` reports; `/` degrades gracefully when cached data exists and BMKG fails.
+- [x] **Design System & Shared Layouts (`DESIGN.md` + `siagatara-ui.figcraft` cross-check):**
+  - [x] Define `DESIGN.md` color tokens & utility styles in `resources/css/app.css` (Inter + JetBrains Mono Google Fonts/fallback, archival paper `#F4F5F2`, graphite shell `#16212A`, 4 non-overlapping domain inks, flat-by-default borders, 600 weight ceiling).
+  - [x] Public/User layout: `56px` desktop top bar with sync freshness pill (`Terakhir disinkronkan: X menit lalu`), `60px` mobile 4-tab bottom bar (`Beranda`, `Cuaca`, `Pantauan`, `Laporan`), full-width `Alert/NowcastTicker`, mandatory `Shell/FooterBMKG` attributing BMKG + `wilayah.id` + `/docs/api`.
+  - [x] Reusable Blade components for dual-encoded badges (`Dekat Episenter`, `Waspada Cuaca`, `Terverifikasi`, severity pills), buttons, and `Card/Autogempa`.
+  - [x] Style Breeze `/login` and `/register` pages in Bahasa Indonesia matching Siagatara theme.
+- [x] **Public Portal Pages:**
+  - [x] `/` (**Beranda Monitoring**): Active nowcast ticker, `Card/Autogempa` (WIB time, magnitude badge, depth, potential/MMI, freshness stamp), dominant 2-layer Leaflet map (Layer 1 circular seismic dots green `< 4.5` / yellow `4.5–5.4` / red `≥ 5.5`; Layer 2 rounded-square Citizen Indigo pins), quick weather widget linking to `/cuaca`, 5 latest `verified` citizen reports.
+  - [x] `/gempa` & `/gempa/{earthquake}` (**Arsip & Detail Gempa**): Filter bar (`min_magnitude`, `source_type`, region search), paginated list, detail view with mini Leaflet epicenter map & linked `verified` citizen reports (zero `.mmi.jpg` hotlinks).
+  - [x] `/cuaca` (**Prakiraan Cuaca 3 Harian**): 12–15 `popular_locations` 1-click shortcut chips, 4-level cascading dropdown via Alpine.js + Fetch calling `/api/v1/regions/{level}`, current + 3-day cards with official BMKG SVG icons, Chart.js 3-day temperature line chart, `"Simpan ke Wilayah Pantauan"` action for authenticated users.
+  - [x] `/peringatan-dini` (**Peringatan Dini Cuaca / Nowcast**): Province + active status filters, alert cards with title, published time, affected districts, and BMKG source link.
+  - [x] `/laporan` (**Feed Laporan Warga Terverifikasi**): `category` & `severity` filters, `verified`-only list, `"Kirim Laporan Kondisi"` CTA (`/laporan/buat` for auth, `/login` for guest).
+- [x] **Targeted Pest Tests (Sprint 2):**
+  - [x] All public routes (`/`, `/gempa`, `/cuaca`, `/peringatan-dini`, `/laporan`, `/login`, `/register`) return HTTP 200 with BMKG footer attribution and zero `.mmi.jpg` references.
+  - [x] `/laporan` displays only `verified` reports; `/` degrades gracefully when cached data exists and BMKG fails.
 
 ### Verification Gate
 
-1. `npm run build` succeeds cleanly.
-2. Every public page verified across desktop & mobile widths against `DESIGN.md` and `siagatara-ui.figcraft`.
-3. 2-layer Leaflet map toggles, 4-level `adm4` cascading dropdown, and Chart.js temperature trend verified live.
-4. `php artisan test` passes.
-5. Git commit Sprint 2 → request user confirmation before Sprint 3.
+1. [x] `npm run build` succeeds cleanly.
+2. [x] Every public page verified across desktop & mobile widths against `DESIGN.md` and `siagatara-ui.figcraft`.
+3. [x] 2-layer Leaflet map toggles, 4-level `adm4` cascading dropdown, and Chart.js temperature trend verified live.
+4. [x] `php artisan test` passes (58 passed, 328 assertions) and `./vendor/bin/pint --test` passes.
+5. [x] Git commit Sprint 2 (`66b8a1a`) → request user confirmation before Sprint 3.
 
 ---
 
