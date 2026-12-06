@@ -12,9 +12,16 @@
                 </p>
             </div>
 
-            <x-ui.button variant="danger" href="{{ $reportCtaHref }}">
-                Kirim Laporan Kondisi
-            </x-ui.button>
+            <div class="flex flex-wrap items-center gap-2">
+                @auth
+                    <x-ui.button variant="secondary" href="{{ route('my-reports.index') }}">
+                        Laporan Saya
+                    </x-ui.button>
+                @endauth
+                <x-ui.button variant="danger" href="{{ $reportCtaHref }}">
+                    Kirim Laporan Kondisi
+                </x-ui.button>
+            </div>
         </div>
 
         <x-ui.card padding="p-4" class="space-y-4">

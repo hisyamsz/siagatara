@@ -7,6 +7,8 @@
     </x-slot>
 
     <div class="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+        @include('profile.partials.profile-subnav')
+
         <x-ui.card>
             <div class="max-w-xl">
                 @include('profile.partials.update-profile-information-form')

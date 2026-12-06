@@ -19,6 +19,8 @@
         'secondary' => 'bg-bg-surface text-text-primary border border-border-strong hover:bg-bg-subtle',
         'verified' => 'bg-semantic-verified text-bg-surface border border-semantic-verified hover:bg-semantic-verified-ink hover:border-semantic-verified-ink',
         'subtle' => 'bg-bg-subtle text-text-primary border border-border-hairline hover:border-border-strong',
+        'tint' => 'bg-brand-primary-tint text-brand-primary border border-brand-primary/30 hover:bg-brand-primary hover:text-text-on-dark',
+        'muted' => 'bg-bg-subtle text-text-secondary border border-border-hairline hover:border-border-strong hover:text-text-primary',
     ];
 
     $classes = $base.' '.($sizes[$size] ?? $sizes['md']).' '.($variants[$variant] ?? $variants['primary']);

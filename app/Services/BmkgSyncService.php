@@ -11,6 +11,7 @@ use App\Models\Earthquake;
 use App\Models\SyncLog;
 use App\Models\WeatherAlert;
 use App\Support\ExternalHttpClient;
+use App\Support\RegionNormalizer;
 use Carbon\Carbon;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -35,24 +36,6 @@ class BmkgSyncService
     private const WEATHER_FRESH_TTL_SECONDS = 7200;
 
     private const WEATHER_STALE_TTL_SECONDS = 2592000;
-
-    /**
-     * Map BMKG RSS short province names to canonical wilayah.id province names.
-     *
-     * @var array<string, string>
-     */
-    private const PROVINCE_ALIASES = [
-        'jakarta' => 'DKI Jakarta',
-        'dki jakarta' => 'DKI Jakarta',
-        'yogyakarta' => 'Daerah Istimewa Yogyakarta',
-        'di yogyakarta' => 'Daerah Istimewa Yogyakarta',
-        'diy' => 'Daerah Istimewa Yogyakarta',
-        'bangka belitung' => 'Kepulauan Bangka Belitung',
-        'kep. bangka belitung' => 'Kepulauan Bangka Belitung',
-        'kep. riau' => 'Kepulauan Riau',
-        'nanggroe aceh darussalam' => 'Aceh',
-        'nad' => 'Aceh',
-    ];
 
     public function __construct(
         private readonly WeatherForecastService $weatherForecastService
@@ -483,9 +466,7 @@ class BmkgSyncService
             $rawProvince = trim($matches[1]);
         }
 
-        $lookup = mb_strtolower($rawProvince);
-
-        return self::PROVINCE_ALIASES[$lookup] ?? $rawProvince;
+        return RegionNormalizer::normalizeProvince($rawProvince);
     }
 
     /**

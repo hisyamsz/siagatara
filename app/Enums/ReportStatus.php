@@ -18,4 +18,13 @@ enum ReportStatus: string
             self::Resolved => 'Selesai',
         };
     }
+
+    public function canTransitionTo(self $target): bool
+    {
+        return match ($this) {
+            self::Pending => in_array($target, [self::Verified, self::Rejected], true),
+            self::Verified => $target === self::Resolved,
+            self::Rejected, self::Resolved => false,
+        };
+    }
 }

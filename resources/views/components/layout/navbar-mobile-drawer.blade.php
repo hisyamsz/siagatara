@@ -23,8 +23,14 @@
         @if ($user)
             <div class="mt-2 border-t border-border-dark pt-2">
                 <p class="px-3 py-1 text-label font-semibold text-text-on-dark">{{ $user->name }} ({{ $watchedCount }}/5)</p>
+                <a href="{{ route('my-reports.index') }}" class="block rounded-sm px-3 py-2 text-label text-text-on-dark-muted hover:bg-shell-dark hover:text-text-on-dark">
+                    Laporan Saya
+                </a>
                 <a href="{{ route('profile.edit') }}" class="block rounded-sm px-3 py-2 text-label text-text-on-dark-muted hover:bg-shell-dark hover:text-text-on-dark">
                     Profil Akun
+                </a>
+                <a href="{{ route('profile.api-tokens.index') }}" class="block rounded-sm px-3 py-2 text-label text-text-on-dark-muted hover:bg-shell-dark hover:text-text-on-dark">
+                    API Token Sanctum
                 </a>
                 @if ($user->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="block rounded-sm px-3 py-2 text-label text-semantic-nowcast-bg hover:bg-shell-dark">

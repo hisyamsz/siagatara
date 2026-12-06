@@ -1,33 +1,56 @@
 <x-layout.public-shell title="Wilayah Pantauan | Siagatara">
-    <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-        <x-ui.card>
-            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-border-hairline pb-4">
-                <div>
-                    <h1 class="text-headline font-semibold text-text-primary">Wilayah Pantauan Pribadi</h1>
-                    <p class="mt-1 text-body text-text-secondary">
-                        Pantau hingga 5 kelurahan/desa pilihan Anda dengan indikator kedekatan episenter gempa dan peringatan dini cuaca otomatis.
-                    </p>
-                </div>
-                <x-ui.badge variant="nowcast">Segera Hadir · Sprint 3</x-ui.badge>
-            </div>
+    <div class="mx-auto max-w-[1280px] space-y-6 px-4 py-6 sm:px-6">
+        <x-watched.quota-header
+            :count="$locationCount"
+            :max="$maxQuota"
+            :latest-earthquake="$latestEarthquake"
+            :near-epicenter-count="$nearEpicenterCount"
+            :nowcast-alert-count="$nowcastAlertCount"
+        />
 
-            @if (request()->filled('adm4'))
-                <div class="mt-4 rounded-sm border border-brand-primary/30 bg-brand-primary-tint p-3.5 text-body text-text-primary">
-                    <p class="font-semibold text-brand-primary">Konteks Wilayah Diteruskan</p>
-                    <p class="mt-1 text-label text-text-secondary">
-                        Kode wilayah <span class="font-mono font-telemetry font-semibold text-text-primary">{{ request()->query('adm4') }}</span> siap disimpan ke daftar pantauan Anda pada pembaruan Sprint 3.
-                    </p>
-                </div>
-            @endif
+        @if (session('status'))
+            <x-ui.alert variant="success">
+                {{ session('status') }}
+            </x-ui.alert>
+        @endif
 
-            <div class="mt-5 flex flex-wrap gap-3">
-                <x-ui.button variant="primary" href="{{ route('weather.index', request()->only('adm4')) }}">
-                    Lihat Prakiraan Cuaca
-                </x-ui.button>
-                <x-ui.button variant="secondary" href="{{ route('home') }}">
-                    Kembali ke Beranda
-                </x-ui.button>
+        @if (session('warning'))
+            <x-ui.alert variant="warning">
+                {{ session('warning') }}
+            </x-ui.alert>
+        @endif
+
+        @if ($prefillAdm4 !== '' && $locationCount < $maxQuota)
+            <div class="rounded-sm border border-brand-primary/30 bg-brand-primary-tint p-4 text-body text-text-primary">
+                <p class="font-semibold text-brand-primary">Konteks Wilayah Diteruskan dari Prakiraan Cuaca</p>
+                <p class="mt-1 text-label text-text-secondary">
+                    Kode wilayah <span class="font-mono font-telemetry font-semibold text-text-primary">{{ $prefillAdm4 }}</span>
+                    @if ($prefillLocation)
+                        ({{ $prefillLocation['village'] }}, {{ $prefillLocation['district'] }}, {{ $prefillLocation['regency'] }}, {{ $prefillLocation['province'] }})
+                    @endif
+                    siap ditambahkan ke daftar pantauan Anda di formulir bawah.
+                </p>
             </div>
-        </x-ui.card>
+        @endif
+
+        @if (count($items) === 0)
+            <x-ui.empty-state
+                title="Belum ada wilayah pantauan"
+                description="Tambahkan hingga 5 kelurahan atau desa pilihan Anda untuk memantau cuaca terkini, jarak episenter gempa, dan nowcast BMKG secara otomatis."
+            />
+        @else
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                @foreach ($items as $item)
+                    <x-watched.watched-location-card :item="$item" />
+                @endforeach
+            </div>
+        @endif
+
+        <x-watched.add-location-form
+            :location-count="$locationCount"
+            :max-quota="$maxQuota"
+            :prefill-adm4="$prefillAdm4"
+            :prefill-location="$prefillLocation"
+        />
     </div>
 </x-layout.public-shell>

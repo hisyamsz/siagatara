@@ -74,8 +74,14 @@
                             <span>Wilayah Pantauan</span>
                             <span class="font-mono text-telemetry font-telemetry text-text-on-dark-muted">{{ $watchedCount }}/5</span>
                         </a>
+                        <a href="{{ route('my-reports.index') }}" class="block px-3 py-2 hover:bg-shell-dark">
+                            Laporan Saya
+                        </a>
                         <a href="{{ route('profile.edit') }}" class="block px-3 py-2 hover:bg-shell-dark">
                             Profil Akun
+                        </a>
+                        <a href="{{ route('profile.api-tokens.index') }}" class="block px-3 py-2 hover:bg-shell-dark">
+                            API Token Sanctum
                         </a>
                         @if ($user->isAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 text-semantic-nowcast-bg hover:bg-shell-dark">

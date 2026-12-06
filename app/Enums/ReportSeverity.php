@@ -16,4 +16,13 @@ enum ReportSeverity: string
             self::Tinggi => 'Tinggi',
         };
     }
+
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::Rendah => 'aman',
+            self::Sedang => 'nowcast',
+            self::Tinggi => 'seismic',
+        };
+    }
 }

@@ -56,24 +56,68 @@ class WeatherForecastService
      */
     public function withDynamicCurrentSlot(array $forecast, bool $isStale = false): array
     {
-        $slots = [];
-
-        foreach (($forecast['days'] ?? []) as $day) {
-            foreach (($day['forecasts'] ?? []) as $slot) {
-                if (is_array($slot)) {
-                    $slots[] = $slot;
-                }
-            }
-        }
+        ['days' => $days, 'slots' => $slots] = $this->normalizeForecastDays($forecast['days'] ?? []);
+        $forecast['days'] = $days;
 
         if ($slots !== []) {
             $timezone = $this->resolveTimezone((string) data_get($forecast, 'location.timezone', 'Asia/Jakarta'));
             $forecast['current'] = $this->pickCurrentSlot($slots, $timezone);
+        } elseif (! empty($forecast['current']['icon_url'])) {
+            $forecast['current']['icon_url'] = $this->normalizeIconUrl((string) $forecast['current']['icon_url']);
         }
 
         $forecast['is_stale'] = $isStale;
 
         return $forecast;
+    }
+
+    /**
+     * @param  array<int, mixed>  $days
+     * @return array{days: array<int, mixed>, slots: list<array<string, mixed>>}
+     */
+    private function normalizeForecastDays(array $days): array
+    {
+        $slots = [];
+
+        foreach ($days as $dayIndex => $day) {
+            if (! is_array($day)) {
+                continue;
+            }
+
+            if (! empty($day['dominant_icon_url'])) {
+                $days[$dayIndex]['dominant_icon_url'] = $this->normalizeIconUrl((string) $day['dominant_icon_url']);
+            }
+
+            ['forecasts' => $normalizedForecasts, 'slots' => $daySlots] = $this->normalizeDaySlots($day['forecasts'] ?? []);
+            $days[$dayIndex]['forecasts'] = $normalizedForecasts;
+            array_push($slots, ...$daySlots);
+        }
+
+        return ['days' => $days, 'slots' => $slots];
+    }
+
+    /**
+     * @param  array<int, mixed>  $forecasts
+     * @return array{forecasts: array<int, mixed>, slots: list<array<string, mixed>>}
+     */
+    private function normalizeDaySlots(array $forecasts): array
+    {
+        $slots = [];
+
+        foreach ($forecasts as $slotIndex => $slot) {
+            if (! is_array($slot)) {
+                continue;
+            }
+
+            if (! empty($slot['icon_url'])) {
+                $slot['icon_url'] = $this->normalizeIconUrl((string) $slot['icon_url']);
+                $forecasts[$slotIndex]['icon_url'] = $slot['icon_url'];
+            }
+
+            $slots[] = $slot;
+        }
+
+        return ['forecasts' => $forecasts, 'slots' => $slots];
     }
 
     /**
@@ -119,8 +163,29 @@ class WeatherForecastService
             'cloud_cover_pct' => (int) round((float) ($slot['tcc'] ?? 0)),
             'precipitation_mm' => (float) ($slot['tp'] ?? 0),
             'weather_desc' => trim((string) ($slot['weather_desc'] ?? '')),
-            'icon_url' => $rawImageUrl !== '' ? str_replace(' ', '%20', $rawImageUrl) : '',
+            'icon_url' => $this->normalizeIconUrl($rawImageUrl),
         ];
+    }
+
+    /**
+     * Normalize BMKG icon URLs and substitute broken upstream SVG assets with local fallbacks.
+     */
+    private function normalizeIconUrl(string $rawImageUrl): string
+    {
+        $trimmed = trim($rawImageUrl);
+
+        if ($trimmed === '') {
+            return '';
+        }
+
+        $encoded = str_replace(' ', '%20', $trimmed);
+
+        // BMKG's upstream hujan sedang-am.svg (674 KB) is malformed XML and fails to render in browsers.
+        if (str_ends_with(strtolower($encoded), '/hujan%20sedang-am.svg')) {
+            return '/images/weather/hujan-sedang-am.svg';
+        }
+
+        return $encoded;
     }
 
     /**

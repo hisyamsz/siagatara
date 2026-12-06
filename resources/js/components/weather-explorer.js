@@ -1,3 +1,4 @@
+import { fetchRegionLevel, resolveCascadeByAdm4 } from './region-cascade';
 import { destroyTemperatureChart, renderTemperatureChart } from './temperature-chart';
 
 export function registerWeatherExplorer(Alpine) {
@@ -23,6 +24,8 @@ export function registerWeatherExplorer(Alpine) {
         forecast: null,
         activeDayIndex: 0,
         chartSummaryText: 'Memuat data grafik...',
+        fetchSequence: 0,
+        weatherAbortController: null,
 
         async init() {
             await this.loadForecastAndSync(this.activeAdm4, false);
@@ -54,6 +57,10 @@ export function registerWeatherExplorer(Alpine) {
         },
 
         async fetchWeather(adm4Code) {
+            const currentSeq = ++this.fetchSequence;
+            this.weatherAbortController?.abort();
+            this.weatherAbortController = new AbortController();
+
             this.loading = true;
             this.errorMessage = '';
             this.activeDayIndex = 0;
@@ -61,13 +68,15 @@ export function registerWeatherExplorer(Alpine) {
             try {
                 const response = await fetch(`${this.weatherApiBase}/${encodeURIComponent(adm4Code)}`, {
                     headers: { Accept: 'application/json' },
+                    signal: this.weatherAbortController.signal,
                 });
 
+                if (currentSeq !== this.fetchSequence) {
+                    return;
+                }
+
                 if (response.status === 404) {
-                    this.forecast = null;
-                    this.errorMessage = 'Data prakiraan cuaca tidak ditemukan untuk kode wilayah ini.';
-                    destroyTemperatureChart(this.$refs.tempChartCanvas);
-                    this.chartSummaryText = 'Data grafik tidak tersedia';
+                    this.resetWeatherError('Data prakiraan cuaca tidak ditemukan untuk kode wilayah ini.', 'Data grafik tidak tersedia');
                     return;
                 }
 
@@ -76,75 +85,77 @@ export function registerWeatherExplorer(Alpine) {
                 }
 
                 const payload = await response.json();
-                this.forecast = payload.data || null;
+                if (currentSeq !== this.fetchSequence) {
+                    return;
+                }
 
-                this.$nextTick(() => {
+                this.forecast = payload.data || null;
+                this.loading = false;
+                this.scheduleChartRender(currentSeq);
+            } catch (error) {
+                if (error?.name === 'AbortError' || currentSeq !== this.fetchSequence) {
+                    return;
+                }
+                this.resetWeatherError(
+                    'Layanan prakiraan cuaca BMKG sedang tidak dapat diakses. Silakan coba lagi beberapa saat lagi.',
+                    'Gagal memuat grafik'
+                );
+            }
+        },
+
+        resetWeatherError(errorMessage, chartSummaryText) {
+            this.forecast = null;
+            this.errorMessage = errorMessage;
+            this.loading = false;
+            destroyTemperatureChart(this.$refs.tempChartCanvas);
+            this.chartSummaryText = chartSummaryText;
+        },
+
+        scheduleChartRender(currentSeq) {
+            // Wait for Alpine to remove display:none (x-show) and browser layout paint before Chart.js measures canvas size.
+            this.$nextTick(() => {
+                window.requestAnimationFrame(() => {
+                    if (currentSeq !== this.fetchSequence) {
+                        return;
+                    }
                     const summary = renderTemperatureChart(
                         this.$refs.tempChartCanvas,
                         this.forecast?.days || []
                     );
-                    if (summary.count > 0) {
-                        this.chartSummaryText = `Min ${summary.min}°C · Maks ${summary.max}°C · ${summary.count} Titik Prakiraan BMKG`;
-                    } else {
-                        this.chartSummaryText = 'Belum ada titik prakiraan';
-                    }
+                    this.chartSummaryText = summary.count > 0
+                        ? `Min ${summary.min}°C · Maks ${summary.max}°C · ${summary.count} Titik Prakiraan BMKG`
+                        : 'Belum ada titik prakiraan';
                 });
-            } catch {
-                this.forecast = null;
-                this.errorMessage = 'Layanan prakiraan cuaca BMKG sedang tidak dapat diakses. Silakan coba lagi beberapa saat lagi.';
-                destroyTemperatureChart(this.$refs.tempChartCanvas);
-                this.chartSummaryText = 'Gagal memuat grafik';
-            } finally {
-                this.loading = false;
-            }
+            });
         },
 
         async fetchRegions(level, parent = '') {
-            const url = parent
-                ? `${this.regionsApiBase}/${level}?parent=${encodeURIComponent(parent)}`
-                : `${this.regionsApiBase}/${level}`;
-
             try {
-                const response = await fetch(url, { headers: { Accept: 'application/json' } });
-                if (!response.ok) {
-                    return [];
-                }
-                const payload = await response.json();
-                return Array.isArray(payload.data) ? payload.data : [];
+                return await fetchRegionLevel(this.regionsApiBase, level, parent);
             } catch {
                 return [];
             }
         },
 
         async syncCascadeFromAdm4(adm4Code) {
-            const parts = String(adm4Code || '').split('.');
-            if (parts.length !== 4) {
-                if (this.provinces.length === 0) {
-                    this.provinces = await this.fetchRegions('provinces');
+            try {
+                const resolved = await resolveCascadeByAdm4(this.regionsApiBase, adm4Code, this.provinces);
+                this.provinces = resolved.provinces;
+
+                if (!resolved.valid) {
+                    return;
                 }
-                return;
+
+                this.regencies = resolved.regencies;
+                this.districts = resolved.districts;
+                this.villages = resolved.villages;
+                this.selectedProvince = resolved.selectedProvince;
+                this.selectedRegency = resolved.selectedRegency;
+                this.selectedDistrict = resolved.selectedDistrict;
+                this.selectedVillage = resolved.selectedVillage;
+            } catch {
+                // Keep existing selections untouched if regions proxy is temporarily unavailable.
             }
-
-            const provCode = parts[0];
-            const regCode = `${parts[0]}.${parts[1]}`;
-            const distCode = `${parts[0]}.${parts[1]}.${parts[2]}`;
-
-            const [provinces, regencies, districts, villages] = await Promise.all([
-                this.provinces.length ? Promise.resolve(this.provinces) : this.fetchRegions('provinces'),
-                this.fetchRegions('regencies', provCode),
-                this.fetchRegions('districts', regCode),
-                this.fetchRegions('villages', distCode),
-            ]);
-
-            this.provinces = provinces;
-            this.regencies = regencies;
-            this.districts = districts;
-            this.villages = villages;
-
-            this.selectedProvince = provCode;
-            this.selectedRegency = regCode;
-            this.selectedDistrict = distCode;
-            this.selectedVillage = adm4Code;
         },
 
         async onProvinceChange() {

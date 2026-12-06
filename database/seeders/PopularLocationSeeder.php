@@ -22,6 +22,50 @@ class PopularLocationSeeder extends Seeder
                 'sort_order' => 1,
             ],
             [
+                'label' => 'Bogor',
+                'adm4_code' => '32.71.03.1001',
+                'province' => 'Jawa Barat',
+                'regency' => 'Kota Bogor',
+                'district' => 'Bogor Tengah',
+                'village' => 'Gudang',
+                'latitude' => -6.6071541,
+                'longitude' => 106.7999269,
+                'sort_order' => 2,
+            ],
+            [
+                'label' => 'Depok',
+                'adm4_code' => '32.76.01.1006',
+                'province' => 'Jawa Barat',
+                'regency' => 'Kota Depok',
+                'district' => 'Pancoran Mas',
+                'village' => 'Depok',
+                'latitude' => -6.3989522,
+                'longitude' => 106.8234660,
+                'sort_order' => 3,
+            ],
+            [
+                'label' => 'Tangerang',
+                'adm4_code' => '36.71.01.1001',
+                'province' => 'Banten',
+                'regency' => 'Kota Tangerang',
+                'district' => 'Tangerang',
+                'village' => 'Sukarasa',
+                'latitude' => -6.1728844,
+                'longitude' => 106.6318515,
+                'sort_order' => 4,
+            ],
+            [
+                'label' => 'Bekasi',
+                'adm4_code' => '32.75.01.1001',
+                'province' => 'Jawa Barat',
+                'regency' => 'Kota Bekasi',
+                'district' => 'Bekasi Timur',
+                'village' => 'Bekasijaya',
+                'latitude' => -6.2333592,
+                'longitude' => 107.0135600,
+                'sort_order' => 5,
+            ],
+            [
                 'label' => 'Bandung',
                 'adm4_code' => '32.73.09.1001',
                 'province' => 'Jawa Barat',
@@ -30,7 +74,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Cihapit',
                 'latitude' => -6.9082700,
                 'longitude' => 107.6269708,
-                'sort_order' => 2,
+                'sort_order' => 6,
             ],
             [
                 'label' => 'Semarang',
@@ -41,7 +85,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Miroto',
                 'latitude' => -6.9837102,
                 'longitude' => 110.4186877,
-                'sort_order' => 3,
+                'sort_order' => 7,
             ],
             [
                 'label' => 'Yogyakarta',
@@ -52,7 +96,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Kricak',
                 'latitude' => -7.7735988,
                 'longitude' => 110.3571890,
-                'sort_order' => 4,
+                'sort_order' => 8,
             ],
             [
                 'label' => 'Surabaya',
@@ -63,7 +107,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Embong Kaliasin',
                 'latitude' => -7.2680696,
                 'longitude' => 112.7441084,
-                'sort_order' => 5,
+                'sort_order' => 9,
             ],
             [
                 'label' => 'Denpasar',
@@ -74,7 +118,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Serangan',
                 'latitude' => -8.7362587,
                 'longitude' => 115.2321099,
-                'sort_order' => 6,
+                'sort_order' => 10,
             ],
             [
                 'label' => 'Medan',
@@ -85,7 +129,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Pasar Baru',
                 'latitude' => 3.5839855,
                 'longitude' => 98.6847407,
-                'sort_order' => 7,
+                'sort_order' => 11,
             ],
             [
                 'label' => 'Padang',
@@ -96,7 +140,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Belakang Pondok',
                 'latitude' => -0.9556524,
                 'longitude' => 100.3624567,
-                'sort_order' => 8,
+                'sort_order' => 12,
             ],
             [
                 'label' => 'Palembang',
@@ -107,7 +151,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Tiga-puluh-lima Ilir',
                 'latitude' => -3.0080242,
                 'longitude' => 104.7436046,
-                'sort_order' => 9,
+                'sort_order' => 13,
             ],
             [
                 'label' => 'Mataram',
@@ -118,7 +162,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Ampenan Selatan',
                 'latitude' => -8.5808540,
                 'longitude' => 116.0755102,
-                'sort_order' => 10,
+                'sort_order' => 14,
             ],
             [
                 'label' => 'Balikpapan',
@@ -129,7 +173,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Manggar',
                 'latitude' => -1.2144233,
                 'longitude' => 116.9377422,
-                'sort_order' => 11,
+                'sort_order' => 15,
             ],
             [
                 'label' => 'Makassar',
@@ -140,7 +184,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Bontorannu',
                 'latitude' => -5.1621812,
                 'longitude' => 119.4042520,
-                'sort_order' => 12,
+                'sort_order' => 16,
             ],
             [
                 'label' => 'Manado',
@@ -151,7 +195,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Molas',
                 'latitude' => 1.5443779,
                 'longitude' => 124.8417447,
-                'sort_order' => 13,
+                'sort_order' => 17,
             ],
             [
                 'label' => 'Ambon',
@@ -162,7 +206,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Nusaniwe',
                 'latitude' => -3.7113165,
                 'longitude' => 128.1564471,
-                'sort_order' => 14,
+                'sort_order' => 18,
             ],
             [
                 'label' => 'Jayapura',
@@ -173,7 +217,7 @@ class PopularLocationSeeder extends Seeder
                 'village' => 'Gurabesi',
                 'latitude' => -2.5264450,
                 'longitude' => 140.6568890,
-                'sort_order' => 15,
+                'sort_order' => 19,
             ],
         ];
 

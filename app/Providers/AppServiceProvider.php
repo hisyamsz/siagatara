@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\ReportStatus;
 use App\Enums\SyncSource;
+use App\Models\CitizenReport;
 use App\Models\User;
 use App\Services\BmkgSyncService;
 use App\Support\TelemetryFormatter;
@@ -49,6 +51,16 @@ class AppServiceProvider extends ServiceProvider
                 'shellFreshnessLabel' => TelemetryFormatter::formatRelativeSync($latestSync),
                 'shellCompactFreshnessLabel' => TelemetryFormatter::formatCompactSync($latestSync),
                 'shellWatchedCount' => $watchedCount,
+            ]);
+        });
+
+        ViewFacade::composer('components.layout.admin-shell', function (View $view): void {
+            $pendingCount = CitizenReport::query()
+                ->where('status', ReportStatus::Pending->value)
+                ->count();
+
+            $view->with([
+                'adminPendingReportsCount' => $pendingCount,
             ]);
         });
     }

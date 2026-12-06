@@ -19,7 +19,7 @@ export function destroyTemperatureChart(canvas) {
         return;
     }
 
-    const existing = chartInstances.get(canvas);
+    const existing = chartInstances.get(canvas) || Chart.getChart(canvas);
     if (existing) {
         existing.destroy();
         chartInstances.delete(canvas);

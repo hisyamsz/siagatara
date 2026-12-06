@@ -13,8 +13,8 @@ Authoritative sprint roadmap for building **Siagatara** within a **3–5 day** d
 | Project Initialization | Day 0 | Done | `3a3a3ea` |
 | Sprint 1 — Data Foundation, Sync Engine & Public Read APIs | Day 1 | Done | `ff0561f` |
 | Sprint 2 — Design System Shell & Public Monitoring Portal | Day 2 | Done | `66b8a1a` |
-| **Sprint 3 — Multi-Role Non-CRUD Workflows** | Day 3 | **Next** | — |
-| Sprint 4 — Complete REST API v1, Admin Analytics & Management | Day 4 | Pending | — |
+| **Sprint 3 — Multi-Role Non-CRUD Workflows** | Day 3 | **Done (Uncommitted)** | — |
+| Sprint 4 — Complete REST API v1, Admin Analytics & Management | Day 4 | **Next** | — |
 | Sprint 5 — Docker Packaging, Production Deploy & Verification | Day 5 | Pending | — |
 
 ---
@@ -159,35 +159,35 @@ Keep these decisions consistent across every sprint:
 
 ### Tasks
 
-- [ ] **Pillar 1 — `/pantauan` (Wilayah Pantauan Pribadi):**
-  - [ ] Quota header (`"X / 5 Lokasi"`) and `"+ Tambah Wilayah Pantauan"` form (4-level `adm4` dropdown + custom `label` + support saving directly from `/cuaca`).
-  - [ ] Hard backend limit of 5 watched locations per account (reject 6th with validation error).
-  - [ ] Auto-populate `latitude`, `longitude`, and initial `weather_cache_json` from BMKG (or `popular_locations`); allow nullable fallback (`"Menunggu sinkronisasi koordinat"`) if BMKG times out and backfill on `"Sync Now"`.
-  - [ ] Per-card Haversine distance to latest earthquake + `"Dekat Episenter (< 150 km)"` badge.
-  - [ ] Per-card automatic nowcast matching (`is_active = true` matching `province` or `district`) + `"Waspada Cuaca"` badge.
-  - [ ] `"Sync Now"` per-location weather refresh and ownership-checked delete.
-- [ ] **Pillar 2 — `/laporan-saya` & `/laporan/buat` (Laporan Warga):**
-  - [ ] Create/edit form with category, severity, `location_name`, interactive Leaflet Pin Picker (`latitude`/`longitude`), description, optional active earthquake or nowcast dropdown (strictly no photo upload).
-  - [ ] `/laporan-saya` table showing status badge and `admin_note`, hiding edit/delete once moderated.
-  - [ ] Server-side ownership check & `pending`-only edit/delete lock (HTTP 403 once `verified`, `rejected`, or `resolved`).
-  - [ ] Named Laravel Rate Limiter (`citizen-reports`: 5 submissions/hour/user, HTTP 429) shared by web and API.
-- [ ] **Admin Moderation — `/admin/laporan`:**
-  - [ ] Admin sidebar layout (`220px` `#16212A` per `DESIGN.md` + `Shell/FooterBMKG`).
-  - [ ] Status tabs (`pending`, `verified`, `rejected`, `resolved`), report inspection pane with mini Leaflet map, `admin_note` input, and `"Verifikasi"`, `"Tolak"`, `"Tandai Selesai"` actions.
-  - [ ] Enforce allowed transitions (`pending → verified`, `pending → rejected`, `verified → resolved`), writing `verified_by`, `verified_at`, and `admin_note`.
-- [ ] **Personal API Tokens — `/profile/api-tokens`:**
-  - [ ] Create Sanctum Bearer token by name, show full plain-text token once in copyable box, list active tokens (name, created/last used) with Revoke button, link to `/docs/api`.
-- [ ] **Targeted Pest Tests (Sprint 3):**
-  - [ ] 5-location quota rejection on 6th location; ownership check on delete/sync.
-  - [ ] Haversine `< 150 km` badge logic and nowcast province/district matching.
-  - [ ] Citizen report `pending` edit/delete lock (403 after moderation), 5/hour rate limit (429), and admin transition matrix + non-admin 403 check.
-  - [ ] Sanctum token creation and revocation.
+- [x] **Pillar 1 — `/pantauan` (Wilayah Pantauan Pribadi):**
+  - [x] Quota header (`"X / 5 Lokasi"`) and `"+ Tambah Wilayah Pantauan"` form (4-level `adm4` dropdown + custom `label` + support saving directly from `/cuaca`).
+  - [x] Hard backend limit of 5 watched locations per account (reject 6th with validation error).
+  - [x] Auto-populate `latitude`, `longitude`, and initial `weather_cache_json` from BMKG (or `popular_locations`); allow nullable fallback (`"Menunggu sinkronisasi koordinat"`) if BMKG times out and backfill on `"Sync Now"`.
+  - [x] Per-card Haversine distance to latest earthquake + `"Dekat Episenter (< 150 km)"` badge.
+  - [x] Per-card automatic nowcast matching (`is_active = true` matching `province` or `district`) + `"Waspada Cuaca"` badge.
+  - [x] `"Sync Now"` per-location weather refresh and ownership-checked delete.
+- [x] **Pillar 2 — `/laporan-saya` & `/laporan/buat` (Laporan Warga):**
+  - [x] Create/edit form with category, severity, `location_name`, interactive Leaflet Pin Picker (`latitude`/`longitude`), description, optional active earthquake or nowcast dropdown (strictly no photo upload).
+  - [x] `/laporan-saya` table showing status badge and `admin_note`, hiding edit/delete once moderated.
+  - [x] Server-side ownership check & `pending`-only edit/delete lock (HTTP 403 once `verified`, `rejected`, or `resolved`).
+  - [x] Named Laravel Rate Limiter (`citizen-reports`: 5 submissions/hour/user, HTTP 429) shared by web and API.
+- [x] **Admin Moderation — `/admin/laporan`:**
+  - [x] Admin sidebar layout (`220px` `#16212A` per `DESIGN.md` + `Shell/FooterBMKG`).
+  - [x] Status tabs (`pending`, `verified`, `rejected`, `resolved`), report inspection pane with mini Leaflet map, `admin_note` input, and `"Verifikasi"`, `"Tolak"`, `"Tandai Selesai"` actions.
+  - [x] Enforce allowed transitions (`pending → verified`, `pending → rejected`, `verified → resolved`), writing `verified_by`, `verified_at`, and `admin_note`.
+- [x] **Personal API Tokens — `/profile/api-tokens`:**
+  - [x] Create Sanctum Bearer token by name, show full plain-text token once in copyable box, list active tokens (name, created/last used) with Revoke button, link to `/docs/api`.
+- [x] **Targeted Pest Tests (Sprint 3):**
+  - [x] 5-location quota rejection on 6th location; ownership check on delete/sync.
+  - [x] Haversine `< 150 km` badge logic and nowcast province/district matching.
+  - [x] Citizen report `pending` edit/delete lock (403 after moderation), 5/hour rate limit (429), and admin transition matrix + non-admin 403 check.
+  - [x] Sanctum token creation and revocation.
 
 ### Verification Gate
 
-1. End-to-end flow tested across `warga@siagatara.id` and `admin@siagatara.id`.
-2. `php artisan test` passes all Sprint 1–3 tests.
-3. Git commit Sprint 3 → request user confirmation before Sprint 4.
+1. [x] End-to-end flow tested across `warga@siagatara.id` and `admin@siagatara.id`.
+2. [x] `php artisan test` passes all Sprint 1–3 tests (90 passed, 605 assertions), `./vendor/bin/pint --test` passes, and `npm run build` succeeds.
+3. [ ] Git commit Sprint 3 → request user confirmation before Sprint 4.
 
 ---
 
