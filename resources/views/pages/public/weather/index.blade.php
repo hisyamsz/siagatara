@@ -20,7 +20,7 @@
             <div>
                 <h1 class="text-headline font-semibold text-text-primary">Prakiraan Cuaca Desa 3 Harian</h1>
                 <p class="mt-1 text-body text-text-secondary">
-                    Pilih lokasi populer atau telusuri hingga tingkat kelurahan/desa (<span class="font-mono text-telemetry">adm4</span>) untuk melihat prakiraan resmi BMKG.
+                    Pilih lokasi populer atau telusuri hingga tingkat kelurahan/desa untuk melihat prakiraan resmi BMKG.
                 </p>
             </div>
 

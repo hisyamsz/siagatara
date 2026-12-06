@@ -57,7 +57,7 @@ export function initQuickWeatherCards() {
         } catch {
             body.innerHTML = `
                 <div class="rounded-sm border border-border-hairline bg-bg-subtle p-3.5 text-label text-text-secondary">
-                    Prakiraan cuaca cepat belum tersedia saat ini. Klik <strong>Cek adm4</strong> untuk memuat ulang.
+                    Prakiraan cuaca cepat belum tersedia saat ini. Klik <strong>Lihat Prakiraan</strong> untuk membuka halaman cuaca.
                 </div>
             `;
         }

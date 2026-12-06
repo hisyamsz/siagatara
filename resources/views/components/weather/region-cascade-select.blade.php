@@ -47,7 +47,7 @@
     </div>
 
     <div>
-        <label for="region-village" class="mb-1 block text-label font-semibold text-text-primary">4 · Kelurahan / Desa (adm4)</label>
+        <label for="region-village" class="mb-1 block text-label font-semibold text-text-primary">4 · Kelurahan / Desa</label>
         <select
             id="region-village"
             x-model="selectedVillage"

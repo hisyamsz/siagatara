@@ -23,7 +23,7 @@
         </div>
 
         <x-ui.button variant="secondary" size="sm" href="{{ route('weather.index', ['adm4' => $adm4]) }}">
-            Cek adm4
+            Lihat Prakiraan
         </x-ui.button>
     </div>
 

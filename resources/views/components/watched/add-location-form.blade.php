@@ -37,7 +37,7 @@
                         Tambah Wilayah Pantauan Baru (Tersisa {{ $remaining }} dari {{ $maxQuota }} Slot)
                     </h2>
                     <p class="mt-1 text-label text-text-secondary">
-                        Pilih wilayah hingga tingkat kelurahan/desa (<span class="font-mono font-telemetry">adm4</span>) dan berikan label khusus agar mudah dikenali.
+                        Pilih wilayah hingga tingkat kelurahan/desa dan berikan label khusus agar mudah dikenali.
                     </p>
                 </div>
                 <span class="text-telemetry text-text-secondary">
@@ -101,7 +101,7 @@
 
                     <div class="flex items-center justify-between gap-2 sm:justify-end">
                         <span x-show="adm4Code" class="font-mono text-telemetry font-telemetry text-text-secondary">
-                            ADM4: <span x-text="adm4Code" class="font-semibold text-text-primary"></span>
+                            Kode wilayah: <span x-text="adm4Code" class="font-semibold text-text-primary"></span>
                         </span>
                         <x-ui.button type="submit" variant="primary" size="md">
                             Simpan ke Pantauan
