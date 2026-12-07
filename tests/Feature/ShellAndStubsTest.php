@@ -73,7 +73,7 @@ test('non-admin users receive 403 on admin dashboard while admins see Siagatara 
     $this->actingAs($admin)
         ->get('/admin/dashboard')
         ->assertOk()
-        ->assertSee('Panel Administrasi Siagatara')
+        ->assertSee('Dashboard Analitik & Sinkronisasi BMKG', false)
         ->assertSee('Sumber data resmi:')
         ->assertSee('BMKG');
 });
