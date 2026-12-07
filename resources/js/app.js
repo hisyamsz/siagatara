@@ -11,6 +11,8 @@ import { initPinPickers } from './components/pin-picker';
 import { initReportMiniMaps } from './components/report-mini-map';
 import { registerWeatherExplorer } from './components/weather-explorer';
 import { registerWatchedLocationForm } from './components/watched-location-form';
+import { initAdminDashboards } from './components/admin-dashboard';
+import { registerAdminUsers } from './components/admin-users';
 
 window.Alpine = Alpine;
 window.L = L;
@@ -18,6 +20,7 @@ window.Chart = Chart;
 
 registerWeatherExplorer(Alpine);
 registerWatchedLocationForm(Alpine);
+registerAdminUsers(Alpine);
 Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -26,4 +29,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initEpicenterMiniMaps();
     initPinPickers();
     initReportMiniMaps();
+    initAdminDashboards();
 });

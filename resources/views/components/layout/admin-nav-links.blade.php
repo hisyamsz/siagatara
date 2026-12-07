@@ -5,6 +5,8 @@
 @php
     $dashboardActive = request()->routeIs('admin.dashboard');
     $reportsActive = request()->routeIs('admin.reports.*');
+    $syncLogsActive = request()->routeIs('admin.sync-logs.*');
+    $usersActive = request()->routeIs('admin.users.*');
 @endphp
 
 <a
@@ -24,13 +26,19 @@
     </span>
 </a>
 
-<div class="flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-label text-text-on-dark-muted/60 select-none" aria-disabled="true">
+<a
+    href="{{ route('admin.sync-logs.index') }}"
+    class="flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-label font-semibold transition-colors {{ $syncLogsActive ? 'bg-shell-dark-elevated text-text-on-dark' : 'text-text-on-dark-muted hover:bg-shell-dark-elevated/60 hover:text-text-on-dark' }}"
+>
     <span class="truncate">Log Sinkronisasi BMKG</span>
-</div>
+</a>
 
-<div class="flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-label text-text-on-dark-muted/60 select-none" aria-disabled="true">
+<a
+    href="{{ route('admin.users.index') }}"
+    class="flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-label font-semibold transition-colors {{ $usersActive ? 'bg-shell-dark-elevated text-text-on-dark' : 'text-text-on-dark-muted hover:bg-shell-dark-elevated/60 hover:text-text-on-dark' }}"
+>
     <span class="truncate">Kelola Pengguna &amp; Role</span>
-</div>
+</a>
 
 <div class="my-3 border-t border-border-dark"></div>
 
