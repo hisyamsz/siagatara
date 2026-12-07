@@ -82,10 +82,10 @@ class WatchedLocationLifecycleService
      * @param  array{
      *     label: string,
      *     adm4_code: string,
-     *     province: string,
-     *     regency: string,
-     *     district: string,
-     *     village: string
+     *     province?: ?string,
+     *     regency?: ?string,
+     *     district?: ?string,
+     *     village?: ?string
      * }  $validated
      */
     public function createForUser(User $user, array $validated): WatchedLocation
@@ -158,21 +158,49 @@ class WatchedLocationLifecycleService
         $hasLiveWeather = ($fetch['status'] ?? null) === ExternalFetchStatus::Ok && is_array($weatherData);
         $locationMeta = is_array($weatherData) ? ($weatherData['location'] ?? []) : [];
 
-        $province = $this->firstNonEmpty($locationMeta['province'] ?? null, $popular?->province, $validated['province']);
+        $regions = [
+            'province' => RegionNormalizer::normalizeProvince(
+                $this->firstNonEmpty($locationMeta['province'] ?? null, $popular?->province, $validated['province'] ?? null)
+            ),
+            'regency' => $this->firstNonEmpty($locationMeta['regency'] ?? null, $popular?->regency, $validated['regency'] ?? null),
+            'district' => $this->firstNonEmpty($locationMeta['district'] ?? null, $popular?->district, $validated['district'] ?? null),
+            'village' => $this->firstNonEmpty($locationMeta['village'] ?? null, $popular?->village, $validated['village'] ?? null),
+        ];
+
+        $this->ensureResolvedRegionNames($regions);
 
         return [
             'user_id' => $user->id,
             'label' => trim((string) $validated['label']),
             'adm4_code' => $adm4,
-            'province' => RegionNormalizer::normalizeProvince($province),
-            'regency' => $this->firstNonEmpty($locationMeta['regency'] ?? null, $popular?->regency, $validated['regency']),
-            'district' => $this->firstNonEmpty($locationMeta['district'] ?? null, $popular?->district, $validated['district']),
-            'village' => $this->firstNonEmpty($locationMeta['village'] ?? null, $popular?->village, $validated['village']),
+            ...$regions,
             'latitude' => $this->resolveCoordinate($locationMeta['latitude'] ?? null, $popular?->latitude),
             'longitude' => $this->resolveCoordinate($locationMeta['longitude'] ?? null, $popular?->longitude),
             'weather_cache_json' => $hasLiveWeather ? $weatherData : null,
             'weather_synced_at' => $hasLiveWeather ? now() : null,
         ];
+    }
+
+    private function ensureResolvedRegionNames(array $regions): void
+    {
+        $labels = [
+            'province' => 'Provinsi',
+            'regency' => 'Kabupaten/kota',
+            'district' => 'Kecamatan',
+            'village' => 'Kelurahan/desa',
+        ];
+
+        $missing = [];
+        foreach ($labels as $field => $label) {
+            if (($regions[$field] ?? '') === '') {
+                $lowerLabel = mb_strtolower($label);
+                $missing[$field] = "{$label} tidak dapat diselesaikan otomatis dari BMKG. Lengkapi nama {$lowerLabel} atau coba lagi nanti.";
+            }
+        }
+
+        if ($missing !== []) {
+            throw ValidationException::withMessages($missing);
+        }
     }
 
     private function firstNonEmpty(?string ...$candidates): string

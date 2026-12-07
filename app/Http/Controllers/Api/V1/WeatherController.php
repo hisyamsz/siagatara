@@ -7,9 +7,11 @@ use App\Enums\SyncTrigger;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ShowWeatherRequest;
 use App\Services\BmkgSyncService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
+#[Group('Cuaca & Wilayah')]
 class WeatherController extends Controller
 {
     public function __construct(private readonly BmkgSyncService $syncService) {}

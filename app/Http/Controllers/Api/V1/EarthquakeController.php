@@ -8,8 +8,10 @@ use App\Http\Requests\Api\V1\IndexEarthquakesRequest;
 use App\Http\Resources\EarthquakeResource;
 use App\Models\Earthquake;
 use App\Services\BmkgSyncService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+#[Group('Gempa Bumi')]
 class EarthquakeController extends Controller
 {
     public function __construct(private readonly BmkgSyncService $syncService) {}
