@@ -13,9 +13,9 @@ Authoritative sprint roadmap for building **Siagatara** within a **3–5 day** d
 | Project Initialization | Day 0 | Done | `3a3a3ea` |
 | Sprint 1 — Data Foundation, Sync Engine & Public Read APIs | Day 1 | Done | `ff0561f` |
 | Sprint 2 — Design System Shell & Public Monitoring Portal | Day 2 | Done | `66b8a1a` |
-| **Sprint 3 — Multi-Role Non-CRUD Workflows** | Day 3 | **Done (Uncommitted)** | — |
-| Sprint 4 — Complete REST API v1, Admin Analytics & Management | Day 4 | **Next** | — |
-| Sprint 5 — Docker Packaging, Production Deploy & Verification | Day 5 | Pending | — |
+| Sprint 3 — Multi-Role Non-CRUD Workflows | Day 3 | Done | `ce69e69` |
+| **Sprint 4 — Complete REST API v1, Admin Analytics & Management** | Day 4 | **Done (Branch `feat/sprint-4-api-admin-analytics`)** | — |
+| Sprint 5 — Docker Packaging, Production Deploy & Verification | Day 5 | **Next** | — |
 
 ---
 
@@ -187,7 +187,7 @@ Keep these decisions consistent across every sprint:
 
 1. [x] End-to-end flow tested across `warga@siagatara.id` and `admin@siagatara.id`.
 2. [x] `php artisan test` passes all Sprint 1–3 tests (90 passed, 605 assertions), `./vendor/bin/pint --test` passes, and `npm run build` succeeds.
-3. [ ] Git commit Sprint 3 → request user confirmation before Sprint 4.
+3. [x] Git commit Sprint 3 (`ce69e69`) → request user confirmation before Sprint 4.
 
 ---
 
@@ -197,32 +197,32 @@ Keep these decisions consistent across every sprint:
 
 ### Tasks
 
-- [ ] **Remaining 8 `/api/v1` Endpoints & Scramble Config:**
-  - [ ] Enable `MiddlewareAuthSecurityStrategy` in `config/scramble.php` so Bearer auth renders cleanly on `/docs/api`.
-  - [ ] `POST /api/v1/auth/login` (returns Sanctum Bearer token).
-  - [ ] `POST /api/v1/auth/logout` (`auth:sanctum`, revokes current token).
-  - [ ] `GET /api/v1/stats/summary` (Public — KPI totals + 3 Chart.js datasets).
-  - [ ] `GET /api/v1/watched-locations` (`auth:sanctum`, includes computed Haversine distance & active nowcast flag).
-  - [ ] `POST /api/v1/watched-locations` (`auth:sanctum`, enforces 5-location quota).
-  - [ ] `DELETE /api/v1/watched-locations/{id}` (`auth:sanctum`, ownership check).
-  - [ ] `POST /api/v1/reports` (`auth:sanctum`, shares 5/hour rate limit).
-  - [ ] `POST /api/v1/admin/sync` (`auth:sanctum` + `admin`, runs full BMKG sync and returns `sync_logs` summary).
-- [ ] **Admin Analytics & Operations Pages:**
-  - [ ] `/admin/dashboard`: Header with `"Sync All BMKG"` button (spinner + result summary), 4 KPI cards (total archived earthquakes, active nowcast alerts, pending/verified reports, BMKG sync success rate %), and 3 Chart.js charts backed by `/api/v1/stats/summary` (magnitude buckets bar chart, report category/status doughnut chart, 7–14 day earthquakes + reports line chart).
-  - [ ] `/admin/sync-logs`: Paginated `sync_logs` audit table ordered newest first.
-  - [ ] `/admin/users`: Registered users table with `user` ↔ `admin` role toggle (with self-demotion guard).
-  - [ ] *(Optional bonus — only if ahead of schedule)* Native streamed CSV export of citizen reports on `/admin/dashboard`.
-- [ ] **Targeted Pest Tests (Sprint 4):**
-  - [ ] API login/logout token lifecycle, protected endpoints returning 401 without token, admin sync returning 403 for regular user.
-  - [ ] API watched-location quota (422 on 6th) and API report rate limit (429 on 6th/hr).
-  - [ ] `/api/v1/stats/summary` payload shape, `/docs/api` accessible as guest, and admin pages returning 403 for non-admins.
+- [x] **Remaining 8 `/api/v1` Endpoints & Scramble Config:**
+  - [x] Enable `MiddlewareAuthSecurityStrategy` in `config/scramble.php` so Bearer auth renders cleanly on `/docs/api`.
+  - [x] `POST /api/v1/auth/login` (returns Sanctum Bearer token).
+  - [x] `POST /api/v1/auth/logout` (`auth:sanctum`, revokes current token).
+  - [x] `GET /api/v1/stats/summary` (Public — KPI totals + 3 Chart.js datasets).
+  - [x] `GET /api/v1/watched-locations` (`auth:sanctum`, includes computed Haversine distance & active nowcast flag).
+  - [x] `POST /api/v1/watched-locations` (`auth:sanctum`, enforces 5-location quota).
+  - [x] `DELETE /api/v1/watched-locations/{id}` (`auth:sanctum`, ownership check).
+  - [x] `POST /api/v1/reports` (`auth:sanctum`, shares 5/hour rate limit).
+  - [x] `POST /api/v1/admin/sync` (`auth:sanctum` + `admin`, runs full BMKG sync and returns `sync_logs` summary).
+- [x] **Admin Analytics & Operations Pages:**
+  - [x] `/admin/dashboard`: Header with `"Sync All BMKG"` button (spinner + result summary), 4 KPI cards (total archived earthquakes, active nowcast alerts, pending/verified reports, BMKG sync success rate %), and 3 Chart.js charts backed by `/api/v1/stats/summary` (magnitude buckets bar chart, report category/status doughnut chart, 7–14 day earthquakes + reports line chart).
+  - [x] `/admin/sync-logs`: Paginated `sync_logs` audit table ordered newest first.
+  - [x] `/admin/users`: Registered users table with `user` ↔ `admin` role toggle (with self-demotion guard).
+  - [x] *(Optional bonus — only if ahead of schedule)* Native streamed CSV export of citizen reports on `/admin/dashboard`.
+- [x] **Targeted Pest Tests (Sprint 4):**
+  - [x] API login/logout token lifecycle, protected endpoints returning 401 without token, admin sync returning 403 for regular user.
+  - [x] API watched-location quota (422 on 6th) and API report rate limit (429 on 6th/hr).
+  - [x] `/api/v1/stats/summary` payload shape, `/docs/api` accessible as guest, and admin pages returning 403 for non-admins.
 
 ### Verification Gate
 
-1. All 14 `/api/v1` endpoints verified and visible on `/docs/api` without login, with BMKG source description.
-2. `/admin/dashboard` KPIs, 3 Chart.js charts, `"Sync All BMKG"`, `/admin/sync-logs`, and `/admin/users` verified live.
-3. `php artisan test` passes full suite.
-4. Git commit Sprint 4 → request user confirmation before Sprint 5.
+1. [x] All 14 `/api/v1` endpoints verified and visible on `/docs/api` without login, with BMKG source description.
+2. [x] `/admin/dashboard` KPIs, 3 Chart.js charts, `"Sync All BMKG"`, `/admin/sync-logs`, and `/admin/users` verified live.
+3. [x] `php artisan test` passes full suite (147 passed, 1212 assertions), `./vendor/bin/pint --test` passes, and `npm run build` succeeds.
+4. [ ] Merge Sprint 4 to `main` → request user confirmation before Sprint 5.
 
 ---
 

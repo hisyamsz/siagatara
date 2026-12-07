@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminCitizenReportController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminSyncLogController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Profile\ApiTokenController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\CitizenReportController;
@@ -51,12 +54,16 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('pages.admin.dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/sync', [AdminDashboardController::class, 'sync'])->name('sync');
 
     Route::get('/laporan', [AdminCitizenReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/export-csv', [AdminCitizenReportController::class, 'exportCsv'])->name('reports.export-csv');
     Route::patch('/laporan/{citizenReport}/moderate', [AdminCitizenReportController::class, 'moderate'])->name('reports.moderate');
+
+    Route::get('/sync-logs', [AdminSyncLogController::class, 'index'])->name('sync-logs.index');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.update-role');
 });
 
 require __DIR__.'/auth.php';

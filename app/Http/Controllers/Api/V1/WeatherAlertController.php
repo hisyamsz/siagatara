@@ -8,8 +8,10 @@ use App\Http\Requests\Api\V1\IndexWeatherAlertsRequest;
 use App\Http\Resources\WeatherAlertResource;
 use App\Models\WeatherAlert;
 use App\Services\BmkgSyncService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+#[Group('Cuaca & Wilayah')]
 class WeatherAlertController extends Controller
 {
     public function __construct(private readonly BmkgSyncService $syncService) {}

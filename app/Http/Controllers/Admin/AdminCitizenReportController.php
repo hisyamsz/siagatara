@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ExportCitizenReportsRequest;
 use App\Http\Requests\Admin\ModerateCitizenReportRequest;
 use App\Models\CitizenReport;
+use App\Services\CitizenReportCsvExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminCitizenReportController extends Controller
 {
@@ -76,5 +79,15 @@ class AdminCitizenReportController extends Controller
                 'report' => $citizenReport->id,
             ])
             ->with('status', $labelMap[$nextStatus->value] ?? 'Status laporan berhasil diperbarui.');
+    }
+
+    public function exportCsv(
+        ExportCitizenReportsRequest $request,
+        CitizenReportCsvExporter $exporter,
+    ): StreamedResponse {
+        return $exporter->stream(
+            $request->statusFilter(),
+            $request->categoryFilter(),
+        );
     }
 }

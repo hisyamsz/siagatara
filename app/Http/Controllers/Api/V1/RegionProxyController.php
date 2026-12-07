@@ -6,9 +6,11 @@ use App\Enums\ExternalFetchStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexRegionsRequest;
 use App\Services\RegionProxyService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
+#[Group('Cuaca & Wilayah')]
 class RegionProxyController extends Controller
 {
     public function __construct(private readonly RegionProxyService $regionProxyService) {}
