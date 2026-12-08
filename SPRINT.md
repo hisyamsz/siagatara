@@ -14,8 +14,8 @@ Authoritative sprint roadmap for building **Siagatara** within a **3–5 day** d
 | Sprint 1 — Data Foundation, Sync Engine & Public Read APIs | Day 1 | Done | `ff0561f` |
 | Sprint 2 — Design System Shell & Public Monitoring Portal | Day 2 | Done | `66b8a1a` |
 | Sprint 3 — Multi-Role Non-CRUD Workflows | Day 3 | Done | `ce69e69` |
-| **Sprint 4 — Complete REST API v1, Admin Analytics & Management** | Day 4 | **Done (Branch `feat/sprint-4-api-admin-analytics`)** | — |
-| Sprint 5 — Docker Packaging, Production Deploy & Verification | Day 5 | **Next** | — |
+| Sprint 4 — Complete REST API v1, Admin Analytics & Management | Day 4 | Done | `b665778` |
+| **Sprint 5 — VPS Docker Packaging, Production Hardening & Verification** | Day 5 | **Done (Ready to commit on `main`)** | — |
 
 ---
 
@@ -222,32 +222,33 @@ Keep these decisions consistent across every sprint:
 1. [x] All 14 `/api/v1` endpoints verified and visible on `/docs/api` without login, with BMKG source description.
 2. [x] `/admin/dashboard` KPIs, 3 Chart.js charts, `"Sync All BMKG"`, `/admin/sync-logs`, and `/admin/users` verified live.
 3. [x] `php artisan test` passes full suite (147 passed, 1212 assertions), `./vendor/bin/pint --test` passes, and `npm run build` succeeds.
-4. [ ] Merge Sprint 4 to `main` → request user confirmation before Sprint 5.
+4. [x] Merge Sprint 4 to `main` (PR #1, commit `b665778`) → proceed to Sprint 5.
 
 ---
 
-## Sprint 5 — Docker Packaging, Production Deploy & Verification (Day 5)
+## Sprint 5 — VPS Docker Packaging, Production Hardening & Verification (Day 5)
 
-**Goal:** Containerize Siagatara for Render Free Docker Web Service + TiDB Cloud Starter at Rp 0 and pass every production acceptance check in Section 10 of `PRD.md`.
+**Goal:** Package Siagatara as a production Docker Compose stack (`db`, `app`, `scheduler`) for a 1–2 GB RAM VPS behind a host-level Nginx reverse proxy (while preserving TiDB Cloud TLS portability via `MYSQL_ATTR_SSL_CA`), harden HTTPS/scheduler/production seeding, and verify end-to-end locally.
 
 ### Tasks
 
-- [ ] **Container & Startup Packaging:**
-  - [ ] Create production `Dockerfile` (PHP 8.2 + `pdo_mysql`, `xml`, `mbstring`, `curl`, Composer, Node for `npm run build`).
-  - [ ] Create container entrypoint script (`php artisan migrate --force`, `config:cache`, `route:cache`, `view:cache`) and `.dockerignore`.
-  - [ ] Verify TiDB Cloud Starter TLS (`port 4000`, `MYSQL_ATTR_SSL_CA`) configuration.
-- [ ] **Production Deployment & Live Verification (PRD Section 10 Checklist):**
-  - [ ] Deploy to Render Free Docker Web Service with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<app>.onrender.com`, `SESSION_SECURE_COOKIE=true`.
-  - [ ] Verify HTTPS links on Breeze auth redirects, pagination, and Scramble `/docs/api`.
-  - [ ] Verify `/docs/api` loads publicly without login and credits BMKG.
-  - [ ] Verify every web page footer displays BMKG attribution and zero `.mmi.jpg` requests occur.
-  - [ ] Run `"Sync All BMKG"` on live URL, verify upstream BMKG failure fallback behavior, polish mobile/desktop responsiveness, and rehearse demo walkthrough.
+- [x] **Clean Production Bootstrap (`ProductionSeeder`) & App Hardening:**
+  - [x] Expose `config/siagatara.php` (`SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`) compatible with `config:cache`.
+  - [x] Implement `ProductionSeeder` seeding all 19 **Popular Locations** and creating 1 `admin` user idempotently (`firstOrCreate`) without overwriting existing credentials or inserting demo citizen accounts, **Watched Locations**, or **Citizen Reports**.
+  - [x] Force `https` URL scheme conditionally in `AppServiceProvider` when `APP_URL` starts with `https://` while keeping `http://` untouched for local container verification.
+  - [x] Register `siagatara:sync-bmkg` every 10 minutes with `withoutOverlapping(10)` in `routes/console.php`.
+- [x] **Multi-Stage Docker Packaging & Role-Aware Entrypoint:**
+  - [x] Create multi-stage `Dockerfile` (Node 22 Vite/Tailwind v4 build → PHP 8.2 Composer `--no-dev` → `php:8.2-fpm-alpine` + Nginx + Supervisor + `pdo_mysql`, `opcache`, `ca-certificates`) and `.dockerignore` (stripping host `bootstrap/cache/*.php`).
+  - [x] Create memory-tuned PHP-FPM (`pm = ondemand`), OPcache, Nginx (`127.0.0.1:8080`, `stdout`/`stderr`), Supervisor, and role-aware `docker/entrypoint.sh` (`web`, `scheduler`, and command pass-through).
+- [x] **VPS Docker Compose Stack, Proxy, Backup & Docs:**
+  - [x] Create `docker-compose.yml` (`db` MariaDB 11.4, `app` bound to `127.0.0.1:${APP_PORT:-8080}:8080`, `scheduler` running `schedule:work`), `.env.docker.example`, `deploy/nginx/siagatara.conf.example`, and executable `deploy/scripts/backup-db.sh`.
+  - [x] Add `docs/DEPLOY_VPS.md`, `docs/adr/0003-vps-docker-compose-deployment.md`, and VPS quickstart in `README.md`.
 
 ### Verification Gate
 
-1. Production container builds and boots cleanly locally (`docker build`).
-2. All 7 items in Section 10 of `PRD.md` pass on the live Render URL.
-3. Final git commit & release ready.
+1. [x] `php artisan test` passes full suite (`157 passed, 1312 assertions`), `./vendor/bin/pint --test` passes, and `npm run build` succeeds.
+2. [x] Live local Docker Compose E2E verification passes (`db`, `app`, `scheduler` healthy; `/up` 200; `/` & `/cuaca` 19 **Popular Locations**; `/docs/api` & `/docs/api.json` with BMKG attribution; admin `/login` to `/admin/dashboard`; zero `warga@siagatara.id` or demo reports; `scheduler` running `schedule:work`; `backup-db.sh` producing valid `.sql.gz`).
+3. [x] Ready for final review and release on `main` (uncommitted per user instruction).
 
 ---
 

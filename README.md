@@ -2,6 +2,14 @@
 
 Siagatara is a Bahasa Indonesia web portal for Indonesian earthquake monitoring, 3-day village weather forecasts, early weather warnings, called nowcast alerts, and verified citizen reports. The name combines Siaga with tara from Nusantara. The application pulls official Open Data from Badan Meteorologi, Klimatologi, dan Geofisika, known as BMKG, caches records in MySQL, renders interactive maps and charts in Laravel Blade, and exposes a REST API at `/api/v1` with public OpenAPI documentation at `/docs/api`.
 
+## Key advantages
+
+- **Verified citizen reports on a shared 2-layer map.** Signed-in users pin local flooding, landslides, extreme rain, high winds, or earthquake damage on a Leaflet map. Each report can also link to an active BMKG earthquake or nowcast alert. Admins verify submissions before publication, so the home map at `/` plots official BMKG epicenters on Layer 1 alongside verified citizen reports on Layer 2.
+- **Personal watched locations with automatic risk checks.** Users save up to 5 `adm4` village locations such as home or office at `/pantauan`. The backend computes the Haversine distance from each saved location to the latest epicenter and flags locations under 150 km. Each card also matches active nowcast alerts by province and district.
+- **Accumulated earthquake archive with local MySQL fallback.** `BmkgSyncService` fetches upstream feeds with an 8-second timeout and 2 retries, deduplicates events by `event_hash`, and stores them in MySQL. The archive at `/gempa` retains records beyond the 15-event limit of raw BMKG feeds and serves cached MySQL data when upstream servers time out.
+- **Unified JSON REST API with public OpenAPI docs.** Siagatara normalizes earthquake JSON feeds, `adm4` village weather forecasts, RSS XML nowcast alerts, and `wilayah.id` region codes into 14 JSON endpoints under `/api/v1`. Client applications authenticate with Laravel Sanctum Bearer tokens and read interactive documentation at `/docs/api` without parsing XML.
+- **Emergency-focused home screen for mobile and desktop.** The public home page presents five urgent items in one view: the active nowcast ticker, the latest earthquake card in WIB, the 2-layer interactive map, 3-day village weather forecasts, and verified citizen reports.
+
 ## Features
 
 ### Public monitoring portal
@@ -30,12 +38,12 @@ Siagatara is a Bahasa Indonesia web portal for Indonesian earthquake monitoring,
 | Layer | Technology |
 | :--- | :--- |
 | Backend | Laravel 12, PHP 8.2+, Laravel Breeze with Blade, Laravel Sanctum |
-| Database | MySQL or MariaDB locally, TiDB Cloud Starter in production |
+| Database | MariaDB 11.4 in Docker Compose (TiDB Cloud Starter TLS supported) |
 | Frontend | Tailwind CSS v4 with `@tailwindcss/vite`, Alpine.js, Fetch API, Vite |
 | Maps and charts | Leaflet.js with OpenStreetMap, Chart.js |
 | API documentation | `dedoc/scramble` at `/docs/api` |
 | Testing and formatting | Pest 3 with SQLite `:memory:`, Laravel Pint |
-| Production hosting | Render Free Docker Web Service and TiDB Cloud Starter at Rp 0 |
+| Production hosting | Self-managed VPS via Docker Compose behind host Nginx reverse proxy |
 
 ## External data sources and resilience
 
@@ -155,16 +163,23 @@ Siagatara exposes 14 JSON endpoints under `/api/v1`. Interactive OpenAPI documen
 - [PRODUCT.md](PRODUCT.md) explains product positioning and user outcomes.
 - [AGENTS.md](AGENTS.md) lists engineering rules, component conventions, and verification gates.
 - [GLOSSARY.md](GLOSSARY.md) defines domain terminology.
+- [docs/DEPLOY_VPS.md](docs/DEPLOY_VPS.md) covers VPS Docker Compose deployment, 2 GB swap setup, host Nginx + Certbot HTTPS, and database backups.
 
 ## Deployment
 
-Siagatara runs at Rp 0 on Render Free Docker Web Service and TiDB Cloud Starter:
+Siagatara ships with a multi-stage `Dockerfile` and `docker-compose.yml` (`db`, `app`, and `scheduler` services) designed for a 1–2 GB RAM VPS behind a host-level Nginx reverse proxy:
 
-1. Build the Docker image with PHP 8.2, extensions `pdo_mysql`, `xml`, `mbstring`, and `curl`, Composer, and Node.js to run `npm run build`.
-2. Run `php artisan migrate --force`, `php artisan config:cache`, `php artisan route:cache`, and `php artisan view:cache` in the container entrypoint.
-3. Connect to TiDB Cloud Starter on port `4000` with TLS enabled via `MYSQL_ATTR_SSL_CA`.
-4. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<app>.onrender.com`, and `SESSION_SECURE_COOKIE=true`, and configure `trustProxies(at: '*')` in `bootstrap/app.php`.
-5. Render Free Tier puts idle containers to sleep after 15 minutes. Open the live URL a minute before demos and run `"Sync All BMKG"` to refresh earthquake and nowcast records.
+```bash
+cp .env.docker.example .env
+# Set APP_KEY, APP_URL=https://..., DB_PASSWORD, DB_ROOT_PASSWORD, and SEED_ADMIN_*
+docker compose up -d --build
+```
+
+1. `app` binds strictly to `127.0.0.1:${APP_PORT:-8080}:8080`, runs migrations, seeds the 19 **Popular Locations** and initial admin via `ProductionSeeder`, warms Laravel and Scramble caches, and triggers a non-blocking initial BMKG sync if `earthquakes` is empty.
+2. `scheduler` runs `php artisan schedule:work` to execute `siagatara:sync-bmkg` every 10 minutes with overlap protection.
+3. Host Nginx terminates HTTPS via Certbot using [deploy/nginx/siagatara.conf.example](deploy/nginx/siagatara.conf.example), and [deploy/scripts/backup-db.sh](deploy/scripts/backup-db.sh) creates compressed `.sql.gz` backups.
+
+See [docs/DEPLOY_VPS.md](docs/DEPLOY_VPS.md) for the complete VPS provisioning, swap setup, TiDB Cloud TLS option, and verification guide.
 
 ## Data attribution and license
 
