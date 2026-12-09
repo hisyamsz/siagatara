@@ -75,8 +75,9 @@ Edit `.env` (`nano .env`) dan pastikan seluruh nilai berikut terisi benar:
 | `APP_DEBUG` | `false` | Matikan stack trace publik |
 | `APP_KEY` | `base64:...` | Hasil `openssl rand -base64 32` |
 | `APP_URL` | `https://siagatara.domainanda.com` | Wajib diawali `https://` agar redirect, aset Vite, dan `/docs/api.json` memakai HTTPS |
-| `SESSION_SECURE_COOKIE` | `true` | Cookie sesi hanya lewat HTTPS |
-| `APP_PORT` | `8080` | Port loopback lokal (`127.0.0.1:8080`) |
+| `SESSION_SECURE_COOKIE` | `true` | Cookie sesi hanya lewat HTTPS (`false` jika akses sementara lewat HTTP IP:port) |
+| `APP_BIND_IP` | `0.0.0.0` atau `127.0.0.1` | Gunakan `0.0.0.0` untuk akses langsung IP:port, atau `127.0.0.1` jika berada di balik reverse proxy Nginx host |
+| `APP_PORT` | `8080` | Port aplikasi pada host VPS |
 | `DB_PASSWORD` | Password kuat acak | Password user MariaDB internal |
 | `DB_ROOT_PASSWORD` | Password kuat acak berbeda | Password root MariaDB internal |
 | `SEED_ADMIN_EMAIL` | `admin@domainanda.com` | Akun admin awal (`ProductionSeeder`) |
